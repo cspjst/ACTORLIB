@@ -10,7 +10,7 @@ ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
 - src/CMakeLists.txt (ACTORLIB 0.0.0, the sibling flags, links CGA, MOUSE, ENV and BIOS), with cmk.sh and bld.sh;
 - src/main.c, which prints "ACTORLIB!" (builds; runs in DOSBox-X).
 
-There's no library code yet. Nothing is committed, and there's no GitHub remote.
+There's no library code yet. First commit b3349c1; public on GitHub at https://github.com/cspjst/ACTORLIB (created 20 Dec 2026).
 - **Vendored (20 Dec):** headers in src/include/{CGA,CGA/HI,CGA/MED,MOUSE,ENV,BIOS}, libs in src/lib/{CGA,MOUSE,ENV,BIOS}.lib.
   - CGA.lib (0.1.9) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
   - ENV (0.0.2) and BIOS (0.9.1) were copied from CGALIB's vendored copies.
@@ -30,6 +30,5 @@ There's no library code yet. Nothing is committed, and there's no GitHub remote.
 - **Not yet decided:**
   - the stage's frame loop;
   - how the mouse feeds drag and drop (MOUSELIB polling);
-  - the GitHub repo;
   - a Trello board.
-- **Elsewhere:** the agreement now names seven libraries (ACTORLIB added) in all copies. The six siblings' copies are changed but not committed. `cspjst/CLAUDE.md` lists ACTORLIB.
+- **Elsewhere:** the agreement names seven libraries in all copies, with every repo on GitHub (it used to say MOUSELIB lived only locally). `cspjst/CLAUDE.md` lists ACTORLIB.
