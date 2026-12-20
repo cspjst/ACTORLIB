@@ -15,7 +15,13 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   - CGA.lib (0.1.9) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
   - ENV (0.0.2) and BIOS (0.9.1) were copied from CGALIB's vendored copies.
   - CGALIB's and MOUSELIB's copies of env_video_mode.h differ in one include path; ACTORLIB has CGALIB's, which is the one that suits the include/ layout.
-- **Next session:** Jeremy sets the API, starting from the design below.
+- **Art (20 Dec):** img/CARDPACK.CG8, copied from CGALIB img/ (758df58). CGALIB's bin/ copy is legacy; img/ is where the art lives.
+- **Graphics layer (decided, Jeremy, 20 Dec, second session):** ACTORLIB's first piece of work is a `gfx_` #define layer, so the actor code never names the adapter and can be built against Hercules or InColor unchanged. The full spec is on the Trello card https://trello.com/c/mx1qEpfA (Todo, HIGH). In short:
+  - names: `gfx_` functions, `gfx_*_t` types, `GFX_` constants and macros (nothing in RETROLIB uses gfx_ yet);
+  - headers: actor code includes only gfx.h, which includes one mapping file per adapter (gfx_cga.h first), chosen by a build define;
+  - it covers the cga_ / cga_hi_ calls the actors use, the types (bmp, strip, slice, point, maybe colour), a save-under size macro (`((w + 7) >> 3) * h` on CGA hi), screen size, a point type with a pack macro, and enter / leave graphics mode.
+  - Raised but not taken up: frame rate (CGA 60 Hz, Hercules about 50 Hz), mouse range and the Hercules 40:49h trick, per-adapter art, alignment granularity.
+- **Next session:** Jeremy writes gfx.h and gfx_cga.h from the card, then sets the stage and actor API from the design below.
 
 - **The idea (Jeremy):** actors on a stage, from his Java gamebox work. It is not the concurrent actor model, although the design would allow concurrency; that isn't relevant here.
 - **Decided (Jeremy, 20 Dec):**

@@ -39,3 +39,30 @@ Embedding with ops tables, and the z rules, are Claude's recommendations, record
 **What it adds up to:** ACTORLIB starts as a design, not code. A stage owns strips and draws actors in z order with save-unders. Managers give groups of actors class-like behaviour through embedded base structs and const ops tables. The cost model comes from CGALIB's measured blit.
 
 **Sources:** Claude Code session 245936a3 (CGALIB, 20 Dec 2026), in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-CGALIB/`; CGALIB `src/BENCH/blit_bench.md` (86Box XT run, 20 Dec 2026); CGALIB `claude/cgalib-notes.md` (20 Dec handover).
+
+---
+
+## 2. A graphics layer before the actors (20 Dec 2026, about 18:20–18:30)
+
+### 2.1 The problem as it appeared
+Before any stage or actor code was written, Jeremy wanted the actor code kept clear of the adapter: "the first thing we need is #define file for the cga_ and cga_hi_ functions that we will use that convert them to uniform graphic functions that way we can build against hercules or incolor for example but keep same actor code".
+
+### 2.2 What was considered
+- **Calls alone aren't enough.** Claude pointed out that actor structs would hold CGA types (`cga_hi_bmp_strip_t`, `cga_hi_bmp_slice_t`), so renaming only the calls would still leave `cga_hi_` in `actor_t`. Jeremy: types are converted too.
+- **The save-under buffer.** `cga_hi_block_copy` / `_paste` take a raw `char*` and a packed `uint32_t` position. CGALIB's drag test uses a `cga_hi_bmp_t`'s `blocks[0]` as the buffer. Its size depends on the adapter: `((w + 7) >> 3) * h` for 1 bpp CGA hi and Hercules, four planes on InColor. A card-sized block covers the preshifted blit only because the card art has an 8-pixel margin (CGALIB `BENCH/blit_bench.md`).
+- **Other leaks, surveyed by Claude on Jeremy's question:** screen size (640 x 200 against 720 x 348, and nothing clips); the packed point (`cga_point_t`, `0xXXXXYYYY`); mode set (BIOS mode 6 against Hercules' direct CRTC programming); alignment granularity (8 on all three); mouse range and Hercules' 40:49h mode-byte trick for MOUSE.COM; frame rate (60 Hz against about 50 Hz, so the CGA budget is a CGA figure); per-adapter art and aspect; colour.
+- **The prefix.** Claude recommended `gfx_`: it names no adapter, nothing in RETROLIB uses it (grep of all seven repos), it stays apart from ACTORLIB's own `stage_` / `actor_`, and it's short for inner-loop calls. `actor_gfx_` was rejected because the layer might later leave ACTORLIB.
+
+### 2.3 What was decided, and by whom
+Jeremy decided:
+- a `#define` layer that converts both the calls and the types;
+- a save-under size macro;
+- screen-size macros, a point type with a pack macro, and enter / leave graphics-mode names;
+- the `gfx_` / `gfx_*_t` / `GFX_` naming;
+- the header split: actor code includes only `gfx.h`, which includes one mapping file per adapter (`gfx_cga.h` first), chosen by a build define.
+
+Mouse range, frame rate, per-adapter art, alignment and colour were raised and left for when a second adapter exists. The specification is the Trello card https://trello.com/c/mx1qEpfA. The card art came across from CGALIB to `img/CARDPACK.CG8` in the same session; CGALIB's `bin/` copy is legacy.
+
+**What it adds up to:** the first ACTORLIB code to be written is not the stage but a thin naming layer under it, so that the stage, actors and managers are written once against `gfx_` names and CGA becomes one mapping file among possible others.
+
+**Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (20 Dec 2026); Trello card https://trello.com/c/mx1qEpfA (created 18:21 GMT, last edited 18:27 GMT); CGALIB `src/TEST/test_cga_blit.c` lines 375–383; vendored `src/include/CGA/HI/cga_hi_blit.h` and `CGA/cga_types.h` (CGA 0.1.9).
