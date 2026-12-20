@@ -14,7 +14,8 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
 - **Vendored (20 Dec):** headers in src/include/{CGA,CGA/HI,CGA/MED,MOUSE,ENV,BIOS}, libs in src/lib/{CGA,MOUSE,ENV,BIOS}.lib.
   - CGA.lib (0.1.9) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
   - ENV (0.0.2) and BIOS (0.9.1) were copied from CGALIB's vendored copies.
-  - CGALIB's and MOUSELIB's copies of env_video_mode.h differ in one include path; ACTORLIB has CGALIB's, which is the one that suits the include/ layout. Next session: Jeremy sets it, starting from the design below.
+  - CGALIB's and MOUSELIB's copies of env_video_mode.h differ in one include path; ACTORLIB has CGALIB's, which is the one that suits the include/ layout.
+- **Next session:** Jeremy sets the API, starting from the design below.
 
 - **The idea (Jeremy):** actors on a stage, from his Java gamebox work. It is not the concurrent actor model, although the design would allow concurrency; that isn't relevant here.
 - **Decided (Jeremy, 20 Dec):**
