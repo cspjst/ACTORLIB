@@ -29,7 +29,8 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   
   The drag frame that tested clean at 60 fps: `cga_sync_row(max(y_old, y_new) + h)`, then paste_copy, then draw. That's 6.7 ms per frame in DOSBox-X, with about 10 ms of each 16.7 ms frame free.
   - **How to rebuild:** CGALIB's CMakeLists has `MAKE_LIB` commented out, so its bin/ gets no fresh CGA.lib. Build CGA.lib from CGALIB's sources (wcc and wasm with the sibling flags, then wlib, as on 20 Dec). Copy src/CGA/*.h, HI/*.h and MED/*.h into src/include/CGA/.
-  - **When:** any time. CGALIB's evening work is all committed and pushed, up to 270705b.
+  - **When:** any time. Re-vendor from CGALIB 0f5ec39 or later, which also has `cga_sync_area(top, bottom, cutoff)` in cga_sync.h.
+  - **The frame that is clean at 60 fps on the 86Box XT (20 Dec, late):** `cga_sync_area(min y, max y + h, 70)`, then paste_copy, then draw, at 6.3 ms per frame. The cutoff depends on the update time. Race is safe while top >= U - 38 and chase while bottom <= 224 - U, for an update U lines long at 63.5 us per line. So recompute it when the stage draws more than one actor per frame. DOSBox-X can't judge sync in mode 6 (it raises the retrace bit twice per refresh); use 86Box.
   - The budget line below (8.3 ms per actor) is the version 1 figure.
 - **Next session:** Jeremy writes gfx.h and gfx_cga.h from the card, then sets the stage and actor API from the design below.
 
