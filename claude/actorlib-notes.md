@@ -21,6 +21,16 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   - headers: actor code includes only gfx.h, which includes one mapping file per adapter (gfx_cga.h first), chosen by a build define;
   - it covers the cga_ / cga_hi_ calls the actors use, the types (bmp, strip, slice, point, maybe colour), a save-under size macro (`((w + 7) >> 3) * h` on CGA hi), screen size, a point type with a pack macro, and enter / leave graphics mode.
   - Raised but not taken up: frame rate (CGA 60 Hz, Hercules about 50 Hz), mouse range and the Hercules 40:49h trick, per-adapter art, alignment granularity.
+- **Re-vendor CGALIB first (20 Dec, evening):** the vendored CGA headers and CGA.lib predate CGALIB's evening work, so ACTORLIB must rebuild and re-copy them before using the blitter. CGALIB's changes:
+  - `cga_hi_blit_draw` is now one pass, with `@warn` that mask and image blocks share a segment (slices of one strip do);
+  - new `cga_hi_block_paste_copy(buf, p_old, p_new, w, h)` (save-under restore and save in one call);
+  - new `cga_sync_row(row)` in cga_sync.h (beam chase);
+  - no routine syncs itself.
+  
+  The drag frame that tested clean at 60 fps: `cga_sync_row(max(y_old, y_new) + h)`, then paste_copy, then draw. That's 6.7 ms per frame in DOSBox-X, with about 10 ms of each 16.7 ms frame free.
+  - **How to rebuild:** CGALIB's CMakeLists has `MAKE_LIB` commented out, so its bin/ gets no fresh CGA.lib. Build CGA.lib from CGALIB's sources (wcc and wasm with the sibling flags, then wlib, as on 20 Dec). Copy src/CGA/*.h, HI/*.h and MED/*.h into src/include/CGA/.
+  - **When:** any time. CGALIB's evening work is all committed and pushed, up to 270705b.
+  - The budget line below (8.3 ms per actor) is the version 1 figure.
 - **Next session:** Jeremy writes gfx.h and gfx_cga.h from the card, then sets the stage and actor API from the design below.
 
 - **The idea (Jeremy):** actors on a stage, from his Java gamebox work. It is not the concurrent actor model, although the design would allow concurrency; that isn't relevant here.
