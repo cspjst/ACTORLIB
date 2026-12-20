@@ -1,0 +1,35 @@
+# ACTORLIB notes
+
+Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
+
+## Handover (20 Dec 2026)
+
+ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
+- README.md.in (banner, configured to README.md);
+- .gitignore and LICENSE, copied from MOUSELIB;
+- src/CMakeLists.txt (ACTORLIB 0.0.0, the sibling flags, links CGA, MOUSE, ENV and BIOS), with cmk.sh and bld.sh;
+- src/main.c, which prints "ACTORLIB!" (builds; runs in DOSBox-X).
+
+There's no library code yet. Nothing is committed, and there's no GitHub remote.
+- **Vendored (20 Dec):** headers in src/include/{CGA,CGA/HI,CGA/MED,MOUSE,ENV,BIOS}, libs in src/lib/{CGA,MOUSE,ENV,BIOS}.lib.
+  - CGA.lib (0.1.9) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
+  - ENV (0.0.2) and BIOS (0.9.1) were copied from CGALIB's vendored copies.
+  - CGALIB's and MOUSELIB's copies of env_video_mode.h differ in one include path; ACTORLIB has CGALIB's, which is the one that suits the include/ layout. Next session: Jeremy sets it, starting from the design below.
+
+- **The idea (Jeremy):** actors on a stage, from his Java gamebox work. It is not the concurrent actor model, although the design would allow concurrency; that isn't relevant here.
+- **Decided (Jeremy, 20 Dec):**
+  - a stage type;
+  - actors have a z position;
+  - actor managers group actors, e.g. a card manager for a pack of cards. Jeremy's starting thought: card_manager has-a actor_manager.
+- **Claude's input (20 Dec, for Jeremy to decide):**
+  - **OOP in C:** embed `actor_manager_t` as the first member of `card_manager_t`, so a `card_manager_t*` is an `actor_manager_t*` (inheritance). Behaviour goes through a `static const` ops table per class (overriding). Use has-a pointers for borrowed parts such as the strips. Dispatch at manager level only; per-actor work stays as direct calls. A virtual call is a few dozen clocks in the large model.
+  - **z order:** draw in ascending z, restore save-unders in descending z, the exact reverse. A z change means redrawing everything between the old and new place. Use insertion sort for a few, mostly sorted actors, with a fixed tie-break such as insertion order so equal z doesn't flicker.
+  - **Ownership:** actors hold slices, borrowed views into strips the stage owns, so strips must outlive slices.
+  - **Budget:** CGALIB's drag measures about 8.3 ms per moving 40 x 40 actor on an 86Box XT (60 fps synced, about 8 ms spare). That leaves room for one or two moving actors per 60 fps frame. Still actors aren't redrawn; dirty rectangles are the next step if more move.
+- **Building blocks in CGALIB (all working, 20 Dec):** `cga_hi_bmp_strip_t` (.ST8 files), `cga_hi_bmp_strip_slice` / `cga_hi_bmp_slice_t`, `cga_hi_block_copy` / `cga_hi_block_paste` (save-under), `cga_hi_blit_draw` (AND mask, OR image, no sync inside), `cga_sync` (called by the caller as needed). Card art: CARDPACK.CG8, 40 x 40 cells, faces 0..51, mask 53, backs 54..59. See CGALIB `src/BENCH/blit_bench.md`.
+- **Not yet decided:**
+  - the stage's frame loop;
+  - how the mouse feeds drag and drop (MOUSELIB polling);
+  - the GitHub repo;
+  - a Trello board.
+- **Elsewhere:** the agreement now names seven libraries (ACTORLIB added) in all copies. The six siblings' copies are changed but not committed. `cspjst/CLAUDE.md` lists ACTORLIB.
