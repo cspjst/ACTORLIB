@@ -30,5 +30,5 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
 - **Not yet decided:**
   - the stage's frame loop;
   - how the mouse feeds drag and drop (MOUSELIB polling);
-  - a Trello board.
+- **Trello:** board https://trello.com/b/hCMGm98o/actorlib (20 Dec 2026), with the two ACTORLIB cards moved from the CGALIB board.
 - **Elsewhere:** the agreement names seven libraries in all copies, with every repo on GitHub (it used to say MOUSELIB lived only locally). `cspjst/CLAUDE.md` lists ACTORLIB.
