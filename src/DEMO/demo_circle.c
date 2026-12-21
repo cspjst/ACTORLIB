@@ -2,6 +2,7 @@
  * The card circle from CGALIB's test_hi_blit_circle, on the gfx_ layer. Written by Claude.
  */
 #include <stdio.h>
+#include <stdint.h>
 
 #include "demo_circle.h"
 #include "../GFX/gfx.h"
