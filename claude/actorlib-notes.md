@@ -2,9 +2,16 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
-## Handover (21 Dec 2026): drag step and sync choice, from CGALIB
+## Handover (21 Dec 2026)
 
-No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must follow; the 20 Dec handover below still holds, including its "Next session" line.
+- **Done:** CGALIB 0.2.1 vendored, the gfx_ layer for CGA with its test, the card circle demo, and the planning for actors, images and drag and drop.
+- **Next session:** the four image_ cards in Todo (`image_handler_t`, single, flip, `image_manager_t`). Their sketches are Claude's proposals; the open questions below are Jeremy's to settle first. Doing is empty.
+- **`src/ACTOR/`** is where the actor code goes (Jeremy, 21 Dec). It's empty, so git doesn't hold it and a fresh clone won't have it. `src/CMakeLists.txt` doesn't build it yet: add `ACTOR/*.c` to the glob with the first .c file.
+- `bin/TESTGFX.TXT` is a test log, untracked; Jeremy hasn't said whether to keep it in git.
+
+### Drag step and sync choice, from CGALIB
+
+Two CGALIB results from 21 Dec that ACTORLIB must follow:
 
 - **Drag and drop steps x 2, y 1 in mode 6 (decided, Jeremy, 21 Dec).** He watched x 1 y 1 against x 2 y 1 in CGALIB's sync visualiser (`test_hi_sync_visual` in its bin/TEST.exe): "2,1 is much more natural we shall use that in drag and drop".
   - **Why:** a mode 6 pixel is about 2.4 times taller than wide, so 2 across by 1 down is close to a square step. INT 33h's default mickey ratio is 2:1 the same way.
@@ -97,7 +104,7 @@ Cards: `drag_and_drop_manager_t` https://trello.com/c/PHRABgyI, `mover_t` https:
 `resources/actorlib-relationships.svg`, shown in the README's Design section. Claude drew it; dashed lines are proposed, undecided or later. Edit the README in README.md.in too, as CMake regenerates README.md from it. Update the diagram when a type or relationship is decided.
 
 ### The cards for the types (21 Dec, evening)
-**Order of work (Jeremy, 21 Dec):** the gfx_ layer card is in Doing, the four image_ cards are next in Todo, and everything else is in Backlog. The open questions are on each card:
+**Order of work (Jeremy, 21 Dec):** the gfx_ layer card is in Done, the four image_ cards are next in Todo, and everything else is in Backlog. The open questions are on each card:
 - `actor_t`, interactive elements of a program: https://trello.com/c/jEhwpfhl
 - `actor_manager_t`, manages a collection of actors: https://trello.com/c/MyaPdEeB
 - `card_t` is_a `actor_t`, a playing card: https://trello.com/c/Dd2uk6d6
@@ -116,13 +123,13 @@ ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
 - src/CMakeLists.txt (ACTORLIB 0.0.0, the sibling flags, links CGA, MOUSE, ENV and BIOS), with cmk.sh and bld.sh;
 - src/main.c, which prints "ACTORLIB!" (builds; runs in DOSBox-X).
 
-There's no library code yet. First commit b3349c1; public on GitHub at https://github.com/cspjst/ACTORLIB (created 20 Dec 2026).
+There was no library code at that point. First commit b3349c1; public on GitHub at https://github.com/cspjst/ACTORLIB (created 20 Dec 2026).
 - **Vendored (20 Dec):** headers in src/include/{CGA,CGA/HI,CGA/MED,MOUSE,ENV,BIOS}, libs in src/lib/{CGA,MOUSE,ENV,BIOS}.lib.
   - CGA.lib (0.1.9, replaced by 0.2.1 on 21 Dec) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
   - ENV (0.0.2) and BIOS (0.9.1) were copied from CGALIB's vendored copies.
   - CGALIB's and MOUSELIB's copies of env_video_mode.h differ in one include path; ACTORLIB has CGALIB's, which is the one that suits the include/ layout.
 - **Art (20 Dec):** img/CARDPACK.CG8, copied from CGALIB img/ (758df58). CGALIB's bin/ copy is legacy; img/ is where the art lives.
-- **Graphics layer (decided, Jeremy, 20 Dec, second session):** ACTORLIB's first piece of work is a `gfx_` #define layer, so the actor code never names the adapter and can be built against Hercules or InColor unchanged. The full spec is on the Trello card https://trello.com/c/mx1qEpfA (Todo, HIGH). In short:
+- **Graphics layer (decided, Jeremy, 20 Dec, second session):** ACTORLIB's first piece of work is a `gfx_` #define layer, so the actor code never names the adapter and can be built against Hercules or InColor unchanged. The full spec is on the Trello card https://trello.com/c/mx1qEpfA (Done 21 Dec). In short:
   - names: `gfx_` functions, `gfx_*_t` types, `GFX_` constants and macros (nothing in RETROLIB uses gfx_ yet);
   - headers: actor code includes only gfx.h, which includes one mapping file per adapter (gfx_cga.h first), chosen by a build define;
   - it covers the cga_ / cga_hi_ calls the actors use, the types (bmp, strip, slice, point, maybe colour), a save-under size macro (`((w + 7) >> 3) * h` on CGA hi), screen size, a point type with a pack macro, and enter / leave graphics mode.
@@ -138,7 +145,6 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   - `cga_sync_area(top, bottom, cutoff)` and `cga_sync_can_race()` are in cga_sync.h too.
   - **The frame that is clean at 60 fps on the 86Box XT (20 Dec, late):** `cga_sync_area(min y, max y + h, 70)`, then paste_copy, then draw, at 6.3 ms per frame. The cutoff depends on the update time. Race is safe while top >= U - 38 and chase while bottom <= 224 - U, for an update U lines long at 63.5 us per line. So recompute it when the stage draws more than one actor per frame. The fixed 70 tears in DOSBox-X; from 21 Dec `cga_sync_can_race` picks the cutoff (see the 21 Dec handover).
   - The budget line below (8.3 ms per actor) is the version 1 figure.
-- **Next session:** Jeremy writes gfx.h and gfx_cga.h from the card, then sets the stage and actor API from the design below.
 
 - **The idea (Jeremy):** actors on a stage, from his Java gamebox work. It is not the concurrent actor model, although the design would allow concurrency; that isn't relevant here.
 - **Decided (Jeremy, 20 Dec):**

@@ -66,3 +66,37 @@ Mouse range, frame rate, per-adapter art, alignment and colour were raised and l
 **What it adds up to:** the first ACTORLIB code to be written is not the stage but a thin naming layer under it, so that the stage, actors and managers are written once against `gfx_` names and CGA becomes one mapping file among possible others.
 
 **Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (20 Dec 2026); Trello card https://trello.com/c/mx1qEpfA (created 18:21 GMT, last edited 18:27 GMT); CGALIB `src/TEST/test_cga_blit.c` lines 375–383; vendored `src/include/CGA/HI/cga_hi_blit.h` and `CGA/cga_types.h` (CGA 0.1.9).
+
+---
+
+## 3. The cast planned, and the graphics layer built (21 Dec 2026, about 20:00–21:25)
+
+### 3.1 The problem as it appeared
+The `gfx_` layer was specified but not written, CGALIB had moved on to 0.2.1 (race or chase sync, one-pass draw, paste and copy in one call), and "actor" was still only an idea. Jeremy chose to plan the types before writing any: "lets imagine an actor_t [...] how best in C do i then extend it to a card_t with a z layer value".
+
+### 3.2 What was considered
+- **Extending a struct.** The base held by value as a named first member, against Open Watcom's unnamed struct member. The unnamed form reads better (`card->pos`) but isn't C99 and leaves nothing to take the address of. With the named form, `&card->actor` is a type-checked upcast.
+- **Where z belongs.** Jeremy's first question put z in `card_t`. In `actor_t`, the stage can order actors from different managers together.
+- **Image handlers (Jeremy's idea).** An actor holds an `image_handler_t`, and factories make the kinds: single, animation, flip. Claude sketched it as an interface, a struct whose first member is a function pointer, that picks an image but never draws. Turning a card by swapping shared handler pointers was dropped for a flip handler, because the caller would have had to know both handlers.
+- **An image manager (Jeremy's idea)** to load and cache art and hide its bitmap type. Claude's sketch has it own the strips, in place of the stage owning them (chapter 1).
+- **A failed drop.** Jeremy asked whether the mover that takes an actor home should be a concrete `mover_t`. Claude proposed concrete, and general enough for dealing too, until there's a second kind.
+- **The grey in the demo.** Claude first built a 16,000-byte buffer and pasted it, as CGALIB's test does. Jeremy: "why not use the cga_fill_vram_banks for the gray?" The fill needs no buffer, and gave the same screen byte for byte. It became `gfx_fill_rows`, named for rows because banks are CGA's own layout.
+
+### 3.3 What was decided, and by whom
+Jeremy decided:
+- z is fundamental to `actor_t`, and types extend by struct has-a struct;
+- what accepts a drop is a `drop_site_t`; one actor is dragged at a time, "not yet at least" runs of cards; no picking up another card during a glide home;
+- ACTORLIB draws its own mouse pointer, "for speed and freedom": an actor with the top z, not drawn during a drag or a glide, so only one thing moves per frame;
+- the target is a standard 4.77 MHz IBM XT: "we're going to *try* and make this work [...] I've seen GEM do it". 86Box, a faithful XT with CGA, is the evidence until the real one is tested;
+- a `backdrop_manager_t`, and dirty rectangles later;
+- the order of work: the graphics layer, then the image types, then the rest;
+- Claude writes the graphics layer: "you can do the heavy lifting on gfx_ compatability layer for cga". Chapter 2 had left it for Jeremy to write.
+
+The image handler, image manager and mover designs are Claude's sketches, still for Jeremy to accept or change.
+
+### 3.4 What the checks said
+`test_gfx` uses only `gfx_` names and compares the screen byte for byte. Its first 14 checks passed in DOSBox-X, and Jeremy ran it on 86Box: "works on 86box". A 15th check, for `gfx_fill_rows`, passed in DOSBox-X. The card circle on `gfx_` calls gave the same 16,000 bytes as CGALIB's own. Jeremy didn't ask for an 86Box run of those two: "I'm happy it will work too".
+
+**What it adds up to:** ACTORLIB has its first library code, a naming layer that costs nothing at run time, and a real demo running on it without naming the adapter. Above it, the shape of the actor is settled, while how it gets its image is sketched but not decided.
+
+**Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (21 Dec 2026); commits 39b223b, 6bd8084, 49cdf4e, ad10cee, 30636ed, fbe9634, 89e8623; the Trello board https://trello.com/b/hCMGm98o/actorlib; `resources/actorlib-relationships.svg`.
