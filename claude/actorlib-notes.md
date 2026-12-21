@@ -17,6 +17,19 @@ No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must foll
   - The 70 is for one 40 x 40 card at 6.3 ms per frame; recompute it for more actors (rule below).
 - **CGALIB 0.2.1 vendored (21 Dec, evening):** Claude built CGA.lib from CGALIB 6cdd3a8 with `MAKE_LIB` on, in a scratch copy, and copied the CGA headers over. ACTORLIB links against it, including the new sync and paste_copy calls; not yet run in an emulator from here. This closes the re-vendor items below.
 
+### Actor structs (decided, Jeremy, 21 Dec, evening)
+- **z is fundamental to `actor_t`**, not added by `card_t`, so the stage can order actors from different managers together.
+- **Extend by struct has-a struct:** the derived struct holds the base by value, as a named first member. Position is a 32-bit packed point (x, y), the `gfx_point_t` of the gfx_ layer. A sketch, not library code; z's type and the card fields are not decided:
+  ```c
+  typedef struct { gfx_point_t pos; uint8_t z; } actor_t;
+  typedef struct { actor_t actor; /* card-only fields, e.g. face index, face up */ } card_t;
+  ```
+- **What follows from it (Claude):**
+  - Upcast with `&card->actor`: type-checked, no code generated (checked with wcc and our flags). Downcast `(card_t*)actor` only where the actor is known to be a card, i.e. in the card manager; it relies on `actor` staying first.
+  - An `actor_t*` can't walk a `card_t[]`, as the strides differ. Either the card manager walks its own array and passes `&card->actor` down, or generic code uses an array of `actor_t*`.
+  - Open Watcom accepts an unnamed `struct actor;` member (`card->pos` directly), but it's an extension, not C99, and leaves nothing to take the address of. Not used.
+- **Still Claude's proposal, not decided:** the `static const` ops table per manager class (overriding), below.
+
 ## Handover (20 Dec 2026)
 
 ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
@@ -53,7 +66,7 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
 - **Decided (Jeremy, 20 Dec):**
   - a stage type;
   - actors have a z position;
-  - actor managers group actors, e.g. a card manager for a pack of cards. Jeremy's starting thought: card_manager has-a actor_manager.
+  - actor managers group actors, e.g. a card manager for a pack of cards. Jeremy's starting thought: card_manager has-a actor_manager. (21 Dec: struct has-a struct is the approach, see Actor structs above.)
 - **Claude's input (20 Dec, for Jeremy to decide):**
   - **OOP in C:** embed `actor_manager_t` as the first member of `card_manager_t`, so a `card_manager_t*` is an `actor_manager_t*` (inheritance). Behaviour goes through a `static const` ops table per class (overriding). Use has-a pointers for borrowed parts such as the strips. Dispatch at manager level only; per-actor work stays as direct calls. A virtual call is a few dozen clocks in the large model.
   - **z order:** draw in ascending z, restore save-unders in descending z, the exact reverse. A z change means redrawing everything between the old and new place. Use insertion sort for a few, mostly sorted actors, with a fixed tie-break such as insertion order so equal z doesn't flicker.
