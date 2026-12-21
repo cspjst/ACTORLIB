@@ -30,6 +30,59 @@ No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must foll
   - Open Watcom accepts an unnamed `struct actor;` member (`card->pos` directly), but it's an extension, not C99, and leaves nothing to take the address of. Not used.
 - **Still Claude's proposal, not decided:** the `static const` ops table per manager class (overriding), below.
 
+### Image handlers (planning, 21 Dec, evening; card https://trello.com/c/m7ieowlT)
+- **Jeremy's idea:** each actor has an `image_handler_t`, with different handlers behind it, made by a factory for each kind: single image (including its x mod 8 shifts), multiple images (animation), and a simpler flip between two images.
+- **Claude's sketch, for Jeremy to decide** (full code on the card; compiled in scratch with our flags, not run):
+  - `image_handler_t` is an interface in the Java sense: one method, and the caller never knows which kind it has. It is a struct whose first member is the function pointer: `const look_t* (*next)(image_handler_t* self)`. `image_single_t` and `image_animation_t` extend it by has-a; the factories `image_handler_single` and `image_handler_animation` return an `image_handler_t*`, which the actor holds.
+  - `look_t` pairs an image slice with its mask slice. Each pair must share a segment, so both come from one strip.
+  - A handler picks the image and doesn't draw, so the stage keeps z order, save-unders and the sync window.
+  - A slice already carries all 8 preshifted blocks and `cga_hi_blit_draw` picks by x mod 8, so handlers never look at x.
+  - Each handler is one allocation and borrows its slices: one free suits every kind, and the slices and strip must outlive it.
+  - Single-image handlers can be shared, e.g. one card back; actors sharing an animation run in lockstep.
+  - **Flip handler** (card https://trello.com/c/Np0wLxjj; sketch not compiled): `image_flip_t` holds two looks and a `side`; `image_handler_flip(front, back)` makes one and `image_flip()` turns it over. It changes only when told to, where an animation changes on its own ticks. One per card, 21 bytes each (1,092 for 52, plus malloc overhead). This replaces Claude's earlier idea of turning a card by swapping shared handler pointers (636 bytes), where the caller had to know both handlers.
+  - `image_flip()` is not in the interface, so the caller needs the `image_flip_t*`.
+- **Open for the flip handler:** where face up or down lives (Claude suggests only in the handler's `side`, not also in `card_t`); how card code gets the `image_flip_t*`; keeping the flip handler while a turning-over animation stands in for it.
+- **Open:** the names, and whether other kinds of handler (input, movement, collision) follow. If they do, a `static const` table per class costs less per actor than a pointer for each.
+
+### Image manager (planning, 21 Dec, evening; card https://trello.com/c/peb6S7GA)
+- **Jeremy's idea:** an `image_manager_t` that abstracts the bitmap strip, and holds and caches images whose bitmap types are specific to the graphics mode and card.
+- **Claude's sketch, for Jeremy to decide** (on the card; not compiled): art file -> `image_manager_t` -> `look_t` -> `image_handler_t` -> `actor_t` -> stage.
+  - One plain type, no function pointers: the gfx_ layer already hides the adapter at compile time.
+  - It holds an `image_set_t` per art file (strip, slices, name). `image_manager_load` loads by name, and `image_set_look(set, cell, mask)` gives a `look_t`.
+  - It owns the strips and slices, and everything after it borrows. If adopted, this replaces "strips the stage owns" below and settles who owns the pack's art.
+  - Caching means a name loads once and a cell is sliced once. No eviction, as handlers hold pointers into the strips; everything is freed together. The array of sets has a fixed capacity, as callers hold pointers into it.
+  - It hides the file type, the adapter's file extension and the preshifts, including any halving to even x only.
+- **CARDPACK.CG8 is a plain bitmap, not a strip file** (no footer): load it with `cga_hi_bmp_load_raw`, then `cga_hi_bmp_strip_new(bmp, 40)`. Both are on the gfx_ card's list of calls.
+- **Open:** raw or PBM art. CARDPACK.pbm is 12,055 bytes against 96,008; `cga_hi_bmp_load_pbm` and `cga_hi_bmp_rotate_right_all` can build the shifts at load. Not timed on an XT.
+
+### Drag and drop (planning, 21 Dec, evening)
+Cards: `drag_and_drop_manager_t` https://trello.com/c/PHRABgyI, `mover_t` https://trello.com/c/q8QjsyGT, `drop_site_t` https://trello.com/c/iaV7nlGr
+- **Jeremy's idea:** a `drag_and_drop_manager_t`, and a mover that returns an actor to its starting position if the drop fails.
+- **Decided (Jeremy):**
+  - no picking up another card while one is gliding home;
+  - what accepts a drop is a `drop_site_t`;
+  - one actor is dragged at a time, no runs of cards, "not yet at least";
+  - we draw our own mouse pointer, "for speed and freedom";
+  - the pointer is an `actor_t` with the top z, and isn't drawn during a drag, so only one thing moves each frame.
+- **Claude's proposal, for Jeremy to decide:**
+  - `mover_t` is concrete and general: it glides an actor from one point to another, so dealing can use it too. Not an interface until there's a second kind.
+  - The glide takes a fixed 16 frames: `x = to + (((from - to) * left) >> 4)` in signed ints, then clear bit 0 for even x. It lands on `to` when `left` is 0, if `to` is even.
+  - The manager holds the dragged actor, its home position and z, the mouse offset, and the mover. Home z is restored when the glide ends, not when the drop fails.
+  - `drop_site_t` is an interface with one method, `accepts(site, actor)`. `card_stack_t` implements it with the game's rules, so the manager never knows about cards.
+  - With our own pointer, the INT 33h driver's cursor stays hidden, as it is after a reset, so it can't get into a save-under.
+- **Open:** whether the pointer is drawn while a card glides home (then two things move each frame).
+
+### The cards for the types (21 Dec, evening)
+All in Todo, HIGH, below the gfx_ card, with the open questions on each:
+- `actor_t`, interactive elements of a program: https://trello.com/c/jEhwpfhl
+- `actor_manager_t`, manages a collection of actors: https://trello.com/c/MyaPdEeB
+- `card_t` is_a `actor_t`, a playing card: https://trello.com/c/Dd2uk6d6
+- `card_pack_t`, pack of playing cards: https://trello.com/c/oPr6MwLQ
+- `card_stack_t`, stack of playing cards on a playing surface: https://trello.com/c/hckH9z8s
+- `image_handler_t`, `image_handler_flip` and `image_manager_t`: links in the sections above
+
+Not decided: whether the pack and the stack are actor managers or data that a manager has. The overall design card is in Backlog.
+
 ## Handover (20 Dec 2026)
 
 ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
