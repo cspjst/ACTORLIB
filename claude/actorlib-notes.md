@@ -2,6 +2,21 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (21 Dec 2026): drag step and sync choice, from CGALIB
+
+No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must follow; the 20 Dec handover below still holds, including its "Next session" line.
+
+- **Drag and drop steps x 2, y 1 in mode 6 (decided, Jeremy, 21 Dec).** He watched x 1 y 1 against x 2 y 1 in CGALIB's sync visualiser (`test_hi_sync_visual` in its bin/TEST.exe): "2,1 is much more natural we shall use that in drag and drop".
+  - **Why:** a mode 6 pixel is about 2.4 times taller than wide, so 2 across by 1 down is close to a square step. INT 33h's default mickey ratio is 2:1 the same way.
+  - **Not decided (Claude's notes, for Jeremy):**
+    - If x is always even, only 4 of the 8 preshifts are used, and the card strip could halve from 96,000 to 48,000 bytes, inside one segment. Every position must then be even: drags, drops and snap-backs.
+    - The step suits CGA hi's pixel shape. Another adapter's differs, so it may belong in the gfx_ layer as a per-adapter constant.
+- **Choose the sync cutoff at run time:** call `cga_sync_can_race()` once, after setting mode 6, with interrupts on (it takes 220 to 275 ms):
+  `cutoff = cga_sync_can_race() ? 70 : 0xFFFF;` (race or chase, or always chase), then pass it to `cga_sync_area` each frame.
+  - It returns 1 on 86Box, and 0 in DOSBox-X, which raises the retrace bit twice per refresh in mode 6. Both then hold 60 fps synced (Jeremy, 21 Dec: "all good"). Not yet run on the real XT.
+  - The 70 is for one 40 x 40 card at 6.3 ms per frame; recompute it for more actors (rule below).
+- **Re-vendor CGALIB from 21f70d0 or later** (was 0f5ec39), which is the first with `cga_sync_can_race`. How to rebuild is below.
+
 ## Handover (20 Dec 2026)
 
 ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
@@ -29,8 +44,8 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   
   The drag frame that tested clean at 60 fps: `cga_sync_row(max(y_old, y_new) + h)`, then paste_copy, then draw. That's 6.7 ms per frame in DOSBox-X, with about 10 ms of each 16.7 ms frame free.
   - **How to rebuild:** CGALIB's CMakeLists has `MAKE_LIB` commented out, so its bin/ gets no fresh CGA.lib. Build CGA.lib from CGALIB's sources (wcc and wasm with the sibling flags, then wlib, as on 20 Dec). Copy src/CGA/*.h, HI/*.h and MED/*.h into src/include/CGA/.
-  - **When:** any time. Re-vendor from CGALIB 0f5ec39 or later, which also has `cga_sync_area(top, bottom, cutoff)` in cga_sync.h.
-  - **The frame that is clean at 60 fps on the 86Box XT (20 Dec, late):** `cga_sync_area(min y, max y + h, 70)`, then paste_copy, then draw, at 6.3 ms per frame. The cutoff depends on the update time. Race is safe while top >= U - 38 and chase while bottom <= 224 - U, for an update U lines long at 63.5 us per line. So recompute it when the stage draws more than one actor per frame. DOSBox-X can't judge sync in mode 6 (it raises the retrace bit twice per refresh); use 86Box.
+  - **When:** any time. Re-vendor from CGALIB 21f70d0 or later, which also has `cga_sync_area(top, bottom, cutoff)` and `cga_sync_can_race()` in cga_sync.h.
+  - **The frame that is clean at 60 fps on the 86Box XT (20 Dec, late):** `cga_sync_area(min y, max y + h, 70)`, then paste_copy, then draw, at 6.3 ms per frame. The cutoff depends on the update time. Race is safe while top >= U - 38 and chase while bottom <= 224 - U, for an update U lines long at 63.5 us per line. So recompute it when the stage draws more than one actor per frame. The fixed 70 tears in DOSBox-X; from 21 Dec `cga_sync_can_race` picks the cutoff (see the 21 Dec handover).
   - The budget line below (8.3 ms per actor) is the version 1 figure.
 - **Next session:** Jeremy writes gfx.h and gfx_cga.h from the card, then sets the stage and actor API from the design below.
 
