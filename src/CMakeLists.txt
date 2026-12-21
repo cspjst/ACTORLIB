@@ -19,6 +19,9 @@ add_compile_options(
     -zq         # Quiet
 )
 
+# Graphics adapter for GFX/gfx.h: GFX_CGA
+add_compile_definitions(GFX_CGA)
+
 # Dependencies
 # Vendored copies: include/{CGA,MOUSE,ENV,BIOS}/*.h, lib/{CGA,MOUSE,ENV,BIOS}.lib
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -28,10 +31,11 @@ set(ENV_LIB   ${CMAKE_CURRENT_SOURCE_DIR}/lib/ENV.lib)
 set(BIOS_LIB  ${CMAKE_CURRENT_SOURCE_DIR}/lib/BIOS.lib)   # ENV.lib calls into BIOS.lib
 
 # Sources
-# Test harness (no library code yet)
+# Test harness (the only library code yet is headers, GFX/)
 file(GLOB TEST_SOURCES
     CONFIGURE_DEPENDS
     *.c
+    TEST/*.c
 )
 
 # Versioning

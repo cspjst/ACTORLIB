@@ -1,6 +1,8 @@
 #include <stdio.h>
 
+#include "TEST/test_gfx.h"
+
 int main() {
     printf("ACTORLIB!\n");
-    return 0;
+    return test_gfx();
 }

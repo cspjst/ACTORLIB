@@ -17,6 +17,13 @@ No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must foll
   - The 70 is for one 40 x 40 card at 6.3 ms per frame; recompute it for more actors (rule below).
 - **CGALIB 0.2.1 vendored (21 Dec, evening):** Claude built CGA.lib from CGALIB 6cdd3a8 with `MAKE_LIB` on, in a scratch copy, and copied the CGA headers over. ACTORLIB links against it, including the new sync and paste_copy calls; not yet run in an emulator from here. This closes the re-vendor items below.
 
+### gfx_ layer (written by Claude at Jeremy's request, 21 Dec, late)
+- **Files:** `src/GFX/gfx.h` lists every name with its meaning, picks the adapter, and stops the build if a mapping file misses a name. `src/GFX/gfx_cga.h` maps them to CGALIB and ENVLIB. CMake defines `GFX_CGA`.
+- **Everything is a #define of the CGA name**, so there's no run-time cost. `gfx_enter()` returns the old mode, `gfx_leave(old)` restores it.
+- **Beyond the card:** `gfx_bmp_free`, for when `gfx_strip_new` fails after `gfx_bmp_load_raw`; and `GFX_SYNC_RACE` (70) and `GFX_SYNC_CHASE` (0xFFFF), as the cutoff is a CGA figure for one 40 x 40 actor.
+- **Left out:** colour (nothing uses it yet) and the drag step (still undecided).
+- **Test:** `src/TEST/test_gfx.c` uses only gfx_ names. 14 checks compare the screen byte for byte, including a synced diagonal drag, x 2 y 1. It writes TESTGFX.TXT, and TEST.exe returns the number of failures. All pass in headless DOSBox-X (machine=cga, chase only), and Jeremy confirmed it works on 86Box.
+
 ### Target machine (Jeremy, 21 Dec, evening)
 - **We'll try to make this work on a standard IBM XT at 4.77 MHz.** Jeremy has seen GEM do it on one.
 - The evidence is 86Box, set up as a faithful IBM XT with CGA (Jeremy): 6.3 ms per frame to drag one card, 60 fps synced. A 40-line card holds 60 fps at every height up to about 7.0 ms per frame (111 lines: race needs top >= U - 38, chase bottom <= 224 - U). The drag bench on the real XT is still to run (CGALIB card https://trello.com/c/s7Fn4KDc).

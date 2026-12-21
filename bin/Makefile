@@ -119,6 +119,30 @@ TEST/fast: .SYMBOLIC
 TEST/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/build
 
+TEST/test_gfx.obj: .SYMBOLIC
+TEST/test_gfx.obj: TEST/test_gfx.c.obj
+
+# target to build an object file
+TEST/test_gfx.c.obj: .SYMBOLIC
+TEST/test_gfx.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_gfx.c.obj
+
+TEST/test_gfx.i: .SYMBOLIC
+TEST/test_gfx.i: TEST/test_gfx.c.i
+
+# target to preprocess a source file
+TEST/test_gfx.c.i: .SYMBOLIC
+TEST/test_gfx.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_gfx.c.i
+
+TEST/test_gfx.s: .SYMBOLIC
+TEST/test_gfx.s: TEST/test_gfx.c.s
+
+# target to generate assembly for a file
+TEST/test_gfx.c.s: .SYMBOLIC
+TEST/test_gfx.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_gfx.c.s
+
 main.obj: .SYMBOLIC
 main.obj: main.c.obj
 
@@ -153,6 +177,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... TEST"
+	@echo "... TEST/test_gfx.obj"
+	@echo "... TEST/test_gfx.i"
+	@echo "... TEST/test_gfx.s"
 	@echo "... main.obj"
 	@echo "... main.i"
 	@echo "... main.s"
