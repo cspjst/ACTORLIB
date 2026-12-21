@@ -89,13 +89,14 @@ Cards: `drag_and_drop_manager_t` https://trello.com/c/PHRABgyI, `mover_t` https:
 `resources/actorlib-relationships.svg`, shown in the README's Design section. Claude drew it; dashed lines are proposed, undecided or later. Edit the README in README.md.in too, as CMake regenerates README.md from it. Update the diagram when a type or relationship is decided.
 
 ### The cards for the types (21 Dec, evening)
-All in Todo, HIGH, below the gfx_ card, with the open questions on each:
+**Order of work (Jeremy, 21 Dec):** the gfx_ layer card is in Doing, the four image_ cards are next in Todo, and everything else is in Backlog. The open questions are on each card:
 - `actor_t`, interactive elements of a program: https://trello.com/c/jEhwpfhl
 - `actor_manager_t`, manages a collection of actors: https://trello.com/c/MyaPdEeB
 - `card_t` is_a `actor_t`, a playing card: https://trello.com/c/Dd2uk6d6
 - `card_pack_t`, pack of playing cards: https://trello.com/c/oPr6MwLQ
 - `card_stack_t`, stack of playing cards on a playing surface: https://trello.com/c/hckH9z8s
-- `image_handler_t`, `image_handler_flip` and `image_manager_t`: links in the sections above
+- `image_handler_single`, always the same image: https://trello.com/c/6KcOrGnN
+- `image_handler_t`, `image_handler_flip` and `image_manager_t`: links in the sections above. The animation handler has no card of its own yet.
 
 Not decided: whether the pack and the stack are actor managers or data that a manager has. The overall design card is in Backlog.
 
