@@ -75,6 +75,19 @@ Cards: `drag_and_drop_manager_t` https://trello.com/c/PHRABgyI, `mover_t` https:
   - `drop_site_t` is an interface with one method, `accepts(site, actor)`. `card_stack_t` implements it with the game's rules, so the manager never knows about cards.
   - With our own pointer, the INT 33h driver's cursor stays hidden, as it is after a reset, so it can't get into a save-under.
 
+### Backdrop (planning, 21 Dec, evening; card https://trello.com/c/e2XKNbKj)
+- **Jeremy's idea:** a `backdrop_manager_t` that manages the background to the stage.
+- **Claude's points, for Jeremy to decide:** it's drawn once when a scene starts, and save-unders put it back after that. It's behind everything, so it needs no z and isn't an `actor_t`. Marks for empty card stacks could be part of it.
+- **Open:** image, pattern or both; whether to keep a 16,000-byte copy in memory for repairs; whether its image comes from `image_manager_t`.
+
+### Dirty rectangles (for later, Jeremy, 21 Dec, evening; card https://trello.com/c/5Jw4OQSk)
+- Jeremy wants to implement them later. The card is in Backlog.
+- **What they'd need (Claude):** a copy of the backdrop in memory, each actor's old and new rectangle, and clipping in CGALIB, as nothing in `cga_hi_blit` clips and the blits write only to VRAM.
+- **Open:** whether they replace save-unders or only handle what those can't, such as pulling a card from the middle of a fanned stack.
+
+### Relationship diagram (21 Dec, evening)
+`resources/actorlib-relationships.svg`, shown in the README's Design section. Claude drew it; dashed lines are proposed, undecided or later. Edit the README in README.md.in too, as CMake regenerates README.md from it. Update the diagram when a type or relationship is decided.
+
 ### The cards for the types (21 Dec, evening)
 All in Todo, HIGH, below the gfx_ card, with the open questions on each:
 - `actor_t`, interactive elements of a program: https://trello.com/c/jEhwpfhl
