@@ -15,7 +15,7 @@ No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must foll
   `cutoff = cga_sync_can_race() ? 70 : 0xFFFF;` (race or chase, or always chase), then pass it to `cga_sync_area` each frame.
   - It returns 1 on 86Box, and 0 in DOSBox-X, which raises the retrace bit twice per refresh in mode 6. Both then hold 60 fps synced (Jeremy, 21 Dec: "all good"). Not yet run on the real XT.
   - The 70 is for one 40 x 40 card at 6.3 ms per frame; recompute it for more actors (rule below).
-- **Re-vendor CGALIB from 21f70d0 or later** (was 0f5ec39), which is the first with `cga_sync_can_race`. How to rebuild is below.
+- **CGALIB 0.2.1 vendored (21 Dec, evening):** Claude built CGA.lib from CGALIB 6cdd3a8 with `MAKE_LIB` on, in a scratch copy, and copied the CGA headers over. ACTORLIB links against it, including the new sync and paste_copy calls; not yet run in an emulator from here. This closes the re-vendor items below.
 
 ## Handover (20 Dec 2026)
 
@@ -27,7 +27,7 @@ ACTORLIB was created on 20 Dec 2026, in the same layout as MOUSELIB:
 
 There's no library code yet. First commit b3349c1; public on GitHub at https://github.com/cspjst/ACTORLIB (created 20 Dec 2026).
 - **Vendored (20 Dec):** headers in src/include/{CGA,CGA/HI,CGA/MED,MOUSE,ENV,BIOS}, libs in src/lib/{CGA,MOUSE,ENV,BIOS}.lib.
-  - CGA.lib (0.1.9) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
+  - CGA.lib (0.1.9, replaced by 0.2.1 on 21 Dec) and MOUSE.lib (0.2.0) were built by Claude from the current CGALIB and MOUSELIB sources, because CGALIB's bin/CGA.lib predates this week's blit work and MOUSELIB's bin/MOUSE.lib predates d1d89ff.
   - ENV (0.0.2) and BIOS (0.9.1) were copied from CGALIB's vendored copies.
   - CGALIB's and MOUSELIB's copies of env_video_mode.h differ in one include path; ACTORLIB has CGALIB's, which is the one that suits the include/ layout.
 - **Art (20 Dec):** img/CARDPACK.CG8, copied from CGALIB img/ (758df58). CGALIB's bin/ copy is legacy; img/ is where the art lives.
@@ -36,7 +36,7 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   - headers: actor code includes only gfx.h, which includes one mapping file per adapter (gfx_cga.h first), chosen by a build define;
   - it covers the cga_ / cga_hi_ calls the actors use, the types (bmp, strip, slice, point, maybe colour), a save-under size macro (`((w + 7) >> 3) * h` on CGA hi), screen size, a point type with a pack macro, and enter / leave graphics mode.
   - Raised but not taken up: frame rate (CGA 60 Hz, Hercules about 50 Hz), mouse range and the Hercules 40:49h trick, per-adapter art, alignment granularity.
-- **Re-vendor CGALIB first (20 Dec, evening):** the vendored CGA headers and CGA.lib predate CGALIB's evening work, so ACTORLIB must rebuild and re-copy them before using the blitter. CGALIB's changes:
+- **CGALIB's changes since the first vendoring (20 Dec, evening; vendored 21 Dec as 0.2.1):**
   - `cga_hi_blit_draw` is now one pass, with `@warn` that mask and image blocks share a segment (slices of one strip do);
   - new `cga_hi_block_paste_copy(buf, p_old, p_new, w, h)` (save-under restore and save in one call);
   - new `cga_sync_row(row)` in cga_sync.h (beam chase);
@@ -44,7 +44,7 @@ There's no library code yet. First commit b3349c1; public on GitHub at https://g
   
   The drag frame that tested clean at 60 fps: `cga_sync_row(max(y_old, y_new) + h)`, then paste_copy, then draw. That's 6.7 ms per frame in DOSBox-X, with about 10 ms of each 16.7 ms frame free.
   - **How to rebuild:** CGALIB's CMakeLists has `MAKE_LIB` commented out, so its bin/ gets no fresh CGA.lib. Build CGA.lib from CGALIB's sources (wcc and wasm with the sibling flags, then wlib, as on 20 Dec). Copy src/CGA/*.h, HI/*.h and MED/*.h into src/include/CGA/.
-  - **When:** any time. Re-vendor from CGALIB 21f70d0 or later, which also has `cga_sync_area(top, bottom, cutoff)` and `cga_sync_can_race()` in cga_sync.h.
+  - `cga_sync_area(top, bottom, cutoff)` and `cga_sync_can_race()` are in cga_sync.h too.
   - **The frame that is clean at 60 fps on the 86Box XT (20 Dec, late):** `cga_sync_area(min y, max y + h, 70)`, then paste_copy, then draw, at 6.3 ms per frame. The cutoff depends on the update time. Race is safe while top >= U - 38 and chase while bottom <= 224 - U, for an update U lines long at 63.5 us per line. So recompute it when the stage draws more than one actor per frame. The fixed 70 tears in DOSBox-X; from 21 Dec `cga_sync_can_race` picks the cutoff (see the 21 Dec handover).
   - The budget line below (8.3 ms per actor) is the version 1 figure.
 - **Next session:** Jeremy writes gfx.h and gfx_cga.h from the card, then sets the stage and actor API from the design below.
