@@ -33,6 +33,7 @@
  *
  * screen
  *   gfx_cls()
+ *   gfx_fill_rows(even, odd)                a word pattern for the even rows, another for the odd
  *   gfx_screen_copy(buf)                    VRAM to buf
  *   gfx_screen_paste(buf)                   buf to VRAM
  *
@@ -73,7 +74,7 @@
 #endif
 #if !defined(gfx_enter) || !defined(gfx_leave) \
  || !defined(gfx_sync) || !defined(gfx_sync_area) || !defined(gfx_sync_can_race) \
- || !defined(gfx_cls) || !defined(gfx_screen_copy) || !defined(gfx_screen_paste) \
+ || !defined(gfx_cls) || !defined(gfx_fill_rows) || !defined(gfx_screen_copy) || !defined(gfx_screen_paste) \
  || !defined(gfx_block_copy) || !defined(gfx_block_paste) || !defined(gfx_block_paste_copy) \
  || !defined(gfx_blit_draw)
 #error the adapter mapping is missing a mode, sync, screen, block or blit call

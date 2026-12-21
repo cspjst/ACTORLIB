@@ -119,6 +119,30 @@ TEST/fast: .SYMBOLIC
 TEST/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/build
 
+DEMO/demo_circle.obj: .SYMBOLIC
+DEMO/demo_circle.obj: DEMO/demo_circle.c.obj
+
+# target to build an object file
+DEMO/demo_circle.c.obj: .SYMBOLIC
+DEMO/demo_circle.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/DEMO/demo_circle.c.obj
+
+DEMO/demo_circle.i: .SYMBOLIC
+DEMO/demo_circle.i: DEMO/demo_circle.c.i
+
+# target to preprocess a source file
+DEMO/demo_circle.c.i: .SYMBOLIC
+DEMO/demo_circle.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/DEMO/demo_circle.c.i
+
+DEMO/demo_circle.s: .SYMBOLIC
+DEMO/demo_circle.s: DEMO/demo_circle.c.s
+
+# target to generate assembly for a file
+DEMO/demo_circle.c.s: .SYMBOLIC
+DEMO/demo_circle.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/DEMO/demo_circle.c.s
+
 TEST/test_gfx.obj: .SYMBOLIC
 TEST/test_gfx.obj: TEST/test_gfx.c.obj
 
@@ -177,6 +201,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... TEST"
+	@echo "... DEMO/demo_circle.obj"
+	@echo "... DEMO/demo_circle.i"
+	@echo "... DEMO/demo_circle.s"
 	@echo "... TEST/test_gfx.obj"
 	@echo "... TEST/test_gfx.i"
 	@echo "... TEST/test_gfx.s"

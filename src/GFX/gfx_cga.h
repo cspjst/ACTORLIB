@@ -13,6 +13,7 @@
 #include "CGA/cga_constants.h"
 #include "CGA/cga_sync.h"
 #include "CGA/cga_types.h"
+#include "CGA/cga_vram.h"
 #include "CGA/HI/cga_hi_blit.h"
 #include "CGA/HI/cga_hi_bmp.h"
 #include "CGA/HI/cga_hi_bmp_strip.h"
@@ -53,6 +54,7 @@
 
 // screen
 #define gfx_cls                 cga_hi_cls
+#define gfx_fill_rows           cga_fill_vram_banks     // even bank, odd bank
 #define gfx_screen_copy         cga_hi_screen_copy
 #define gfx_screen_paste        cga_hi_screen_paste
 

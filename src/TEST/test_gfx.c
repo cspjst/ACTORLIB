@@ -125,7 +125,8 @@ int test_gfx(void) {
         for(uint16_t i = 0; i < GFX_SCREEN_BYTES; ++i)
             back[i] = (char)((i / (GFX_SCREEN_BYTES / GFX_SCREEN_HEIGHT)) & 1 ? 0x55 : 0xAA);
         gfx_sync();
-        gfx_screen_paste(back);
+        gfx_fill_rows(0xAAAA, 0x5555);
+        check("gfx_fill_rows fills even and odd rows", screen_is(back, buf));
         test_drag(card, mask, under, back, buf, race ? GFX_SYNC_RACE : GFX_SYNC_CHASE);
         gfx_cls();
         memset(back, 0, GFX_SCREEN_BYTES);

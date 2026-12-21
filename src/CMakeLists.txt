@@ -36,6 +36,7 @@ file(GLOB TEST_SOURCES
     CONFIGURE_DEPENDS
     *.c
     TEST/*.c
+    DEMO/*.c
 )
 
 # Versioning

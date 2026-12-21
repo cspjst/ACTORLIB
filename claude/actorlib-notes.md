@@ -20,9 +20,10 @@ No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must foll
 ### gfx_ layer (written by Claude at Jeremy's request, 21 Dec, late)
 - **Files:** `src/GFX/gfx.h` lists every name with its meaning, picks the adapter, and stops the build if a mapping file misses a name. `src/GFX/gfx_cga.h` maps them to CGALIB and ENVLIB. CMake defines `GFX_CGA`.
 - **Everything is a #define of the CGA name**, so there's no run-time cost. `gfx_enter()` returns the old mode, `gfx_leave(old)` restores it.
-- **Beyond the card:** `gfx_bmp_free`, for when `gfx_strip_new` fails after `gfx_bmp_load_raw`; and `GFX_SYNC_RACE` (70) and `GFX_SYNC_CHASE` (0xFFFF), as the cutoff is a CGA figure for one 40 x 40 actor.
+- **Beyond the card:** `gfx_bmp_free`, for when `gfx_strip_new` fails after `gfx_bmp_load_raw`; and `GFX_SYNC_RACE` (70) and `GFX_SYNC_CHASE` (0xFFFF), as the cutoff is a CGA figure for one 40 x 40 actor; and `gfx_fill_rows(even, odd)`, which is `cga_fill_vram_banks` (Jeremy's suggestion), for a dithered background with no buffer.
 - **Left out:** colour (nothing uses it yet) and the drag step (still undecided).
-- **Test:** `src/TEST/test_gfx.c` uses only gfx_ names. 14 checks compare the screen byte for byte, including a synced diagonal drag, x 2 y 1. It writes TESTGFX.TXT, and TEST.exe returns the number of failures. All pass in headless DOSBox-X (machine=cga, chase only), and Jeremy confirmed it works on 86Box.
+- **Test:** `src/TEST/test_gfx.c` uses only gfx_ names. 15 checks compare the screen byte for byte, including a synced diagonal drag, x 2 y 1. It writes TESTGFX.TXT, and TEST.exe returns the number of failures. All pass in headless DOSBox-X (machine=cga, chase only), and Jeremy confirmed it works on 86Box (before `gfx_fill_rows` was added).
+- **Demo:** `src/DEMO/demo_circle.c` (Claude, at Jeremy's request) is CGALIB's `test_hi_blit_circle` on gfx_ calls: 52 faces and 6 backs around a circle over grey. The radius comes from the screen size, so it stays round on any 4:3 adapter. Its screen matches CGALIB's byte for byte in headless DOSBox-X. TEST.exe runs it after the checks.
 
 ### Target machine (Jeremy, 21 Dec, evening)
 - **We'll try to make this work on a standard IBM XT at 4.77 MHz.** Jeremy has seen GEM do it on one.
