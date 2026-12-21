@@ -17,6 +17,10 @@ No ACTORLIB code changed. Two CGALIB results from 21 Dec that ACTORLIB must foll
   - The 70 is for one 40 x 40 card at 6.3 ms per frame; recompute it for more actors (rule below).
 - **CGALIB 0.2.1 vendored (21 Dec, evening):** Claude built CGA.lib from CGALIB 6cdd3a8 with `MAKE_LIB` on, in a scratch copy, and copied the CGA headers over. ACTORLIB links against it, including the new sync and paste_copy calls; not yet run in an emulator from here. This closes the re-vendor items below.
 
+### Target machine (Jeremy, 21 Dec, evening)
+- **We'll try to make this work on a standard IBM XT at 4.77 MHz.** Jeremy has seen GEM do it on one.
+- The evidence is 86Box, set up as a faithful IBM XT with CGA (Jeremy): 6.3 ms per frame to drag one card, 60 fps synced. A 40-line card holds 60 fps at every height up to about 7.0 ms per frame (111 lines: race needs top >= U - 38, chase bottom <= 224 - U). The drag bench on the real XT is still to run (CGALIB card https://trello.com/c/s7Fn4KDc).
+
 ### Actor structs (decided, Jeremy, 21 Dec, evening)
 - **z is fundamental to `actor_t`**, not added by `card_t`, so the stage can order actors from different managers together.
 - **Extend by struct has-a struct:** the derived struct holds the base by value, as a named first member. Position is a 32-bit packed point (x, y), the `gfx_point_t` of the gfx_ layer. A sketch, not library code; z's type and the card fields are not decided:
@@ -63,14 +67,13 @@ Cards: `drag_and_drop_manager_t` https://trello.com/c/PHRABgyI, `mover_t` https:
   - what accepts a drop is a `drop_site_t`;
   - one actor is dragged at a time, no runs of cards, "not yet at least";
   - we draw our own mouse pointer, "for speed and freedom";
-  - the pointer is an `actor_t` with the top z, and isn't drawn during a drag, so only one thing moves each frame.
+  - the pointer is an `actor_t` with the top z, and isn't drawn during a drag or a glide home, so only one thing moves each frame.
 - **Claude's proposal, for Jeremy to decide:**
   - `mover_t` is concrete and general: it glides an actor from one point to another, so dealing can use it too. Not an interface until there's a second kind.
   - The glide takes a fixed 16 frames: `x = to + (((from - to) * left) >> 4)` in signed ints, then clear bit 0 for even x. It lands on `to` when `left` is 0, if `to` is even.
   - The manager holds the dragged actor, its home position and z, the mouse offset, and the mover. Home z is restored when the glide ends, not when the drop fails.
   - `drop_site_t` is an interface with one method, `accepts(site, actor)`. `card_stack_t` implements it with the game's rules, so the manager never knows about cards.
   - With our own pointer, the INT 33h driver's cursor stays hidden, as it is after a reset, so it can't get into a save-under.
-- **Open:** whether the pointer is drawn while a card glides home (then two things move each frame).
 
 ### The cards for the types (21 Dec, evening)
 All in Todo, HIGH, below the gfx_ card, with the open questions on each:
