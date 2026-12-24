@@ -7,6 +7,7 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 - **Done:** CGALIB 0.2.1 vendored, the gfx_ layer for CGA with its test, the card circle demo, and the planning for actors, images and drag and drop.
 - **Next session:** the four image_ cards in Todo (`image_handler_t`, single, flip, `image_manager_t`). Their sketches are Claude's proposals; the open questions below are Jeremy's to settle first. Doing is empty.
 - **`src/ACTOR/`** is where the actor code goes (Jeremy, 21 Dec). It's empty, so git doesn't hold it and a fresh clone won't have it. `src/CMakeLists.txt` doesn't build it yet: add `ACTOR/*.c` to the glob with the first .c file.
+- **`gfx_dim_t`, `gfx_rect_t` and `GFX_DIM` (Jeremy, 24 Dec)** map to `cga_dim_t` and `cga_rect_t`, which he added in CGALIB 8c18b92. Claude re-vendored `cga_types.h` from it on 24 Dec. It's the only change since 6cdd3a8, and typedefs only, so CGA.lib is unchanged, and CGALIB is still at version 0.2.1. Checked at compile time with ACTORLIB's flags: dim is 4 bytes, rect is 8, with the point at offset 4, so `.u` is 0xYYYYXXXXHHHHWWWW.
 - `bin/TESTGFX.TXT` is a test log, untracked; Jeremy hasn't said whether to keep it in git.
 
 ### Drag step and sync choice, from CGALIB
