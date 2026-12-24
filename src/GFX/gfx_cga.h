@@ -23,6 +23,8 @@
 // types
 #define gfx_mode_t              bios_video_mode_t
 #define gfx_point_t             cga_point_t
+#define gfx_dim_t               cga_dim_t
+#define gfx_rect_t              cga_rect_t
 #define gfx_bmp_t               cga_hi_bmp_t
 #define gfx_strip_t             cga_hi_bmp_strip_t
 #define gfx_slice_t             cga_hi_bmp_slice_t
@@ -37,6 +39,9 @@
 
 // y in the high word, x in the low word
 #define GFX_POINT(x, y)         (((uint32_t)(uint16_t)(y) << 16) | (uint16_t)(x))
+
+// h in the high word, w in the low word
+#define GFX_DIM(w, h)           (((uint32_t)(uint16_t)(h) << 16) | (uint16_t)(w))
 
 // gfx_sync_area cutoffs, for one 40 x 40 actor at 6.3 ms per frame on a 4.77 MHz XT
 // recompute GFX_SYNC_RACE for a longer update: see cga_sync_area
