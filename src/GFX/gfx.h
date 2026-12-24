@@ -10,6 +10,8 @@
  * types
  *   gfx_mode_t      video mode, as returned by gfx_enter
  *   gfx_point_t     union: .x and .y, or .u packed, as the blits and blocks take it
+ *   gfx_dim_t       union: .w and .h, or .u packed
+ *   gfx_rect_t      union: .dim and .point, or .u packed as one 64 bit value
  *   gfx_bmp_t       bitmap with its preshifts
  *   gfx_strip_t     a bitmap cut into cells of equal height, owns the bitmap
  *   gfx_slice_t     a view of one cell, owns nothing: .blocks .width .height .block_size
@@ -19,6 +21,7 @@
  *   GFX_SCREEN_BYTES                        buffer size for gfx_screen_copy / _paste
  *   GFX_BLOCK_BYTES(w, h)                   buffer size for gfx_block_copy / _paste, w and h in pixels
  *   GFX_POINT(x, y)                         packed position, same value as gfx_point_t .u
+ *   GFX_DIM(w, h)                           packed size, same value as gfx_dim_t .u
  *   GFX_SYNC_RACE                           gfx_sync_area cutoff for one moving 40 x 40 actor
  *   GFX_SYNC_CHASE                          gfx_sync_area cutoff if gfx_sync_can_race returns 0
  *
@@ -63,12 +66,12 @@
 #endif
 
 // a mapping file must supply every name
-#if !defined(gfx_mode_t) || !defined(gfx_point_t) || !defined(gfx_bmp_t) \
- || !defined(gfx_strip_t) || !defined(gfx_slice_t)
+#if !defined(gfx_mode_t) || !defined(gfx_point_t) || !defined(gfx_dim_t) || !defined(gfx_rect_t) \
+ || !defined(gfx_bmp_t) || !defined(gfx_strip_t) || !defined(gfx_slice_t)
 #error the adapter mapping is missing a type
 #endif
 #if !defined(GFX_SCREEN_WIDTH) || !defined(GFX_SCREEN_HEIGHT) || !defined(GFX_SCREEN_BYTES) \
- || !defined(GFX_BLOCK_BYTES) || !defined(GFX_POINT) \
+ || !defined(GFX_BLOCK_BYTES) || !defined(GFX_POINT) || !defined(GFX_DIM) \
  || !defined(GFX_SYNC_RACE) || !defined(GFX_SYNC_CHASE)
 #error the adapter mapping is missing a constant or macro
 #endif
