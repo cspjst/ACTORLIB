@@ -4,7 +4,7 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 
 ## Audit (24 Dec 2026)
 
-Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); uncommitted until Jeremy reviews it.
+Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); committed 25 Dec.
 - version files added: `src/ACTOR/actor_version.h.in` and `.c`, with minimum-version checks for CGA 0.2, MOUSE 0.2, ENV 0.0 and BIOS 0.9
 - CMake: `ACTOR/*.c` is the library code, and `MAKE_LIB` is an option, default OFF; ACTOR.lib builds with it ON
 - README: Minimum column, MOUSELIB linked, and the Design line no longer says there's no library code
@@ -15,6 +15,13 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - `transfer.sh` and `vendor.sh` (Claude, at Jeremy's request, 24 Dec), identical in every repo: transfer.sh releases the library to lib/ and include/ from its own MAKE_LIB=ON build, refusing on any warning; vendor.sh copies a sibling's release in and updates the README table. Tested end to end in a scratch copy of all eight repos. ACTORLIB has no release yet (nothing vendors it).
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
+
+## Handover (25 Dec 2026)
+
+- **This session (24–25 Dec) was mostly across all eight repos:** DSALIB founded, the setup guide, audit, transfer and vendor scripts, and the C style guide (signed off by Jeremy, 25 Dec). See the Audit section above.
+- **In ACTORLIB:** CGA 0.2.2, BIOS 0.9.1, ENV 0.0.2 and MOUSE 0.2.0 re-vendored from fresh releases. The ACTORLIB Todo list is empty: the four image_ cards are no longer there, and the ring buffer card moved to the DSALIB board.
+- **Next session:** Jeremy will start in DSALIB with the ring buffer (DSALIB notes, "Start here").
+- `src/main.c` has `test_gfx()` commented out and runs the card demo (Jeremy's change).
 
 ## Handover (21 Dec 2026)
 
