@@ -31,7 +31,12 @@ set(ENV_LIB   ${CMAKE_CURRENT_SOURCE_DIR}/lib/ENV.lib)
 set(BIOS_LIB  ${CMAKE_CURRENT_SOURCE_DIR}/lib/BIOS.lib)   # ENV.lib calls into BIOS.lib
 
 # Sources
-# Test harness (the only library code yet is headers, GFX/)
+# Library code: ACTOR/*.c; GFX/ is headers only
+file(GLOB ACTOR_SOURCES
+    CONFIGURE_DEPENDS
+    ACTOR/*.c
+)
+# Test harness and demos
 file(GLOB TEST_SOURCES
     CONFIGURE_DEPENDS
     *.c
@@ -45,6 +50,23 @@ configure_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/../README.md
     @ONLY
 )
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/ACTOR/actor_version.h.in
+    ${CMAKE_CURRENT_SOURCE_DIR}/ACTOR/actor_version.h
+    @ONLY
+)
 
-add_executable(TEST ${TEST_SOURCES})
-target_link_libraries(TEST PRIVATE ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB})
+# Build mode options
+option(MAKE_LIB "Build ACTOR.lib, and link TEST.exe against it" OFF)  # or cmake -D MAKE_LIB=ON/OFF
+
+if(MAKE_LIB)
+    # ACTOR.lib from the library code; TEST.exe gets it only through the lib
+    add_library(ACTORLIB STATIC ${ACTOR_SOURCES})
+    set_target_properties(ACTORLIB PROPERTIES OUTPUT_NAME ACTOR)
+    add_executable(TEST ${TEST_SOURCES})
+    target_link_libraries(TEST PRIVATE ACTORLIB ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB})
+else()
+    # Everything compiled straight into TEST.exe
+    add_executable(TEST ${TEST_SOURCES} ${ACTOR_SOURCES})
+    target_link_libraries(TEST PRIVATE ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB})
+endif()

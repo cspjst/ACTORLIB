@@ -19,7 +19,7 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 
 ## Design
 
-The plan so far; there's no library code yet. Dashed lines are proposed, undecided or for later.
+The plan so far: only the gfx_ layer is written. Dashed lines are proposed, undecided or for later.
 
 ![How ACTORLIB's pieces relate: the stage and its backdrop, actors and their managers, cards, image handlers, drag and drop, and the gfx.h layer over CGALIB](resources/actorlib-relationships.svg)
 
@@ -27,9 +27,9 @@ The plan so far; there's no library code yet. Dashed lines are proposed, undecid
 
 Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libraries in `src/lib/<LIB>.lib`.
 
-| Library | Vendored as | Version |
-|---|---|---|
-| [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.2.1 |
-| MOUSELIB | `MOUSE` | 0.2.0 |
-| [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.2 |
-| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.1 |
+| Library | Vendored as | Version | Minimum |
+|---|---|---|---|
+| [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.2.2 | 0.2 (`ACTOR_MIN_CGA_VERSION`) |
+| [MOUSELIB](https://github.com/cspjst/MOUSELIB) | `MOUSE` | 0.2.0 | 0.2 (`ACTOR_MIN_MOUSE_VERSION`) |
+| [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.2 | 0.0 (`ACTOR_MIN_ENV_VERSION`) |
+| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.1 | 0.9 (`ACTOR_MIN_BIOS_VERSION`) |

@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #ifndef TEST_GFX_H
 #define TEST_GFX_H
 
@@ -7,6 +11,6 @@
  * results go to the screen and to TESTGFX.TXT
  * returns the number of failed checks
  */
-int test_gfx(void);
+int test_gfx();
 
 #endif

@@ -1,4 +1,8 @@
 /**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
+/**
  * The card circle from CGALIB's test_hi_blit_circle, on the gfx_ layer. Written by Claude.
  */
 #include <stdio.h>
@@ -42,11 +46,11 @@ static void draw_circle(const gfx_strip_t* strip, gfx_slice_t* mask) {
     // rx = ry x (width / height) x (3 / 4), 192 x 80 on CGA
     int16_t ry = (GFX_SCREEN_HEIGHT - mask->height) / 2;
     int16_t rx = (int16_t)((int32_t)ry * GFX_SCREEN_WIDTH * 3 / (GFX_SCREEN_HEIGHT * 4L));
-    for(uint16_t i = 0; i < DEMO_CARDS; ++i) {
+    for (uint16_t i = 0; i < DEMO_CARDS; ++i) {
         uint16_t n = (i < DEMO_FACES) ? i : i - DEMO_FACES + DEMO_BACK_FIRST;   // skip cells 52 and 53
         uint8_t a = (uint8_t)((i * 256u) / DEMO_CARDS);                         // 256 to a full turn
         gfx_slice_t* card = gfx_strip_slice(strip, n);
-        if(!card) return;
+        if (!card) return;
         int16_t x = GFX_SCREEN_WIDTH / 2  + (int16_t)(((int32_t)rx * DEMO_SIN[(uint8_t)(a + 64)]) >> 8);
         int16_t y = GFX_SCREEN_HEIGHT / 2 + (int16_t)(((int32_t)ry * DEMO_SIN[a]) >> 8);
         gfx_blit_draw(card->blocks, mask->blocks,
@@ -55,16 +59,16 @@ static void draw_circle(const gfx_strip_t* strip, gfx_slice_t* mask) {
     }
 }
 
-void demo_circle(void) {
+void demo_circle() {
     gfx_mode_t old;
     gfx_slice_t* mask;
     gfx_strip_t* strip;
     gfx_bmp_t* bmp = gfx_bmp_load_raw(DEMO_ART);
-    if(!bmp) { printf("can't load %s\n", DEMO_ART); return; }
+    if (!bmp) { printf("can't load %s\n", DEMO_ART); return; }
     strip = gfx_strip_new(bmp, DEMO_CARD_HEIGHT);
-    if(!strip) { gfx_bmp_free(bmp); return; }
+    if (!strip) { gfx_bmp_free(bmp); return; }
     mask = gfx_strip_slice(strip, DEMO_MASK_CELL);
-    if(mask) {
+    if (mask) {
         printf("card circle: %u faces and backs over grey, press <ENTER>, and again to leave\n", DEMO_CARDS);
         getchar();
         old = gfx_enter();
