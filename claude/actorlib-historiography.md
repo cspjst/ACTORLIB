@@ -9,7 +9,7 @@ ACTORLIB is the stage-and-actors member of RETROLIB, C99 and 8086 asm under Open
 ## 1. Founding: a stage for the cards (20 Dec 2026, about 17:20–17:50)
 
 ### 1.1 The problem as it appeared
-CGALIB had just reached a working masked, preshifted card drag at 60 fps on an 86Box XT: strip, slice, save-under, AND and OR blit (CGALIB historiography and notes, 20 Dec). The next question was the layer above it. Who owns the sprites, what order are they drawn in, and how do groups of them, such as a pack of cards, get their own behaviour? Jeremy: "next is ACTORLIB a library using the idea of an actor on a stage not the concurrent model though it does enable concurrency not applicable here from my java gamebox work".
+CGALIB had just reached a working masked, preshifted card drag at 60 fps on an 86Box XT: strip, slice, save-under, AND and OR blit (CGALIB notes, 20 Dec; CGALIB had no historiography until 24 Dec). The next question was the layer above it. Who owns the sprites, what order are they drawn in, and how do groups of them, such as a pack of cards, get their own behaviour? Jeremy: "next is ACTORLIB a library using the idea of an actor on a stage not the concurrent model though it does enable concurrency not applicable here from my java gamebox work".
 
 ### 1.2 What was considered
 - **What already exists.** Claude mapped stage concepts onto the CGALIB parts built that week:

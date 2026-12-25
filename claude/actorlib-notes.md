@@ -2,11 +2,25 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Audit (24 Dec 2026)
+
+Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); uncommitted until Jeremy reviews it.
+- version files added: `src/ACTOR/actor_version.h.in` and `.c`, with minimum-version checks for CGA 0.2, MOUSE 0.2, ENV 0.0 and BIOS 0.9
+- CMake: `ACTOR/*.c` is the library code, and `MAKE_LIB` is an option, default OFF; ACTOR.lib builds with it ON
+- README: Minimum column, MOUSELIB linked, and the Design line no longer says there's no library code
+- `@author` added to 5 files; the historiography's chapter 1 no longer cites a CGALIB historiography, which didn't exist until 24 Dec
+- Builds with MAKE_LIB OFF and ON, with no warnings.
+- Jeremy's decisions on the audit (24 Dec): ignore the generated Makefile everywhere, one standard .gitignore, tidy up (except *.old), bump CGALIB, fix the warnings, the unified description in DSALIB, and the guide and audit script referenced from the agreement. `claude/retrolib-audit.sh --github --build` now prints ok for all eight repos.
+- bin/Makefile untracked; CGALIB 0.2.2 re-vendored (CGA.lib built from CGALIB with `MAKE_LIB` on, and its headers, which differ only in the version and @author headers)
+- `transfer.sh` and `vendor.sh` (Claude, at Jeremy's request, 24 Dec), identical in every repo: transfer.sh releases the library to lib/ and include/ from its own MAKE_LIB=ON build, refusing on any warning; vendor.sh copies a sibling's release in and updates the README table. Tested end to end in a scratch copy of all eight repos. ACTORLIB has no release yet (nothing vendors it).
+- Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
+- Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
+
 ## Handover (21 Dec 2026)
 
 - **Done:** CGALIB 0.2.1 vendored, the gfx_ layer for CGA with its test, the card circle demo, and the planning for actors, images and drag and drop.
 - **Next session:** the four image_ cards in Todo (`image_handler_t`, single, flip, `image_manager_t`). Their sketches are Claude's proposals; the open questions below are Jeremy's to settle first. Doing is empty.
-- **`src/ACTOR/`** is where the actor code goes (Jeremy, 21 Dec). It's empty, so git doesn't hold it and a fresh clone won't have it. `src/CMakeLists.txt` doesn't build it yet: add `ACTOR/*.c` to the glob with the first .c file.
+- **`src/ACTOR/`** is where the actor code goes (Jeremy, 21 Dec). Since the 24 Dec audit it holds `actor_version.h.in` and `.c`, and CMake builds `ACTOR/*.c` as the library code.
 - **`gfx_dim_t`, `gfx_rect_t` and `GFX_DIM` (Jeremy, 24 Dec)** map to `cga_dim_t` and `cga_rect_t`, which he added in CGALIB 8c18b92. Claude re-vendored `cga_types.h` from it on 24 Dec. It's the only change since 6cdd3a8, and typedefs only, so CGA.lib is unchanged, and CGALIB is still at version 0.2.1. Checked at compile time with ACTORLIB's flags: dim is 4 bytes, rect is 8, with the point at offset 4, so `.u` is 0xYYYYXXXXHHHHWWWW.
 - `bin/TESTGFX.TXT` is a test log, untracked; Jeremy hasn't said whether to keep it in git.
 
