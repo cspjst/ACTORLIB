@@ -10,15 +10,15 @@
 
 #include <stdint.h>
 
-#include "CGA/cga_constants.h"
-#include "CGA/cga_sync.h"
-#include "CGA/cga_types.h"
-#include "CGA/cga_vram.h"
-#include "CGA/HI/cga_hi_blit.h"
-#include "CGA/HI/cga_hi_bmp.h"
-#include "CGA/HI/cga_hi_bmp_strip.h"
-#include "CGA/HI/cga_hi_cls.h"
-#include "ENV/env_video_mode.h"
+#include "../include/CGA/cga_constants.h"
+#include "../include/CGA/cga_sync.h"
+#include "../include/CGA/cga_types.h"
+#include "../include/CGA/cga_vram.h"
+#include "../include/CGA/HI/cga_hi_blit.h"
+#include "../include/CGA/HI/cga_hi_bmp.h"
+#include "../include/CGA/HI/cga_hi_bmp_strip.h"
+#include "../include/CGA/HI/cga_hi_cls.h"
+#include "../include/ENV/env_video_mode.h"
 
 // types
 #define gfx_mode_t              bios_video_mode_t

@@ -59,6 +59,8 @@
 #ifndef GFX_H
 #define GFX_H
 
+#define GFX_CGA
+
 #if defined(GFX_CGA)
 #include "gfx_cga.h"
 #else
