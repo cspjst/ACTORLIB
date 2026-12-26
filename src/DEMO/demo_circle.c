@@ -40,13 +40,13 @@ static const int16_t DEMO_SIN[256] = {
      -98,  -92,  -86,  -80,  -74,  -68,  -62,  -56,  -50,  -44,  -38,  -31,  -25,  -19,  -13,   -6,
 };
 
-// clockwise from 3 o'clock, each card over the last
+// clockwise from 3 o'clock, drawn in reverse: the last card first, each card under the next
 static void draw_circle(const gfx_strip_t* strip, gfx_slice_t* mask) {
     // the tallest circle that keeps every card on screen, and round on a 4:3 monitor:
     // rx = ry x (width / height) x (3 / 4), 192 x 80 on CGA
     int16_t ry = (GFX_SCREEN_HEIGHT - mask->height) / 2;
     int16_t rx = (int16_t)((int32_t)ry * GFX_SCREEN_WIDTH * 3 / (GFX_SCREEN_HEIGHT * 4L));
-    for (uint16_t i = 0; i < DEMO_CARDS; ++i) {
+    for (uint16_t i = DEMO_CARDS; i-- > 0; ) {
         uint16_t n = (i < DEMO_FACES) ? i : i - DEMO_FACES + DEMO_BACK_FIRST;   // skip cells 52 and 53
         uint8_t a = (uint8_t)((i * 256u) / DEMO_CARDS);                         // 256 to a full turn
         gfx_slice_t* card = gfx_strip_slice(strip, n);
@@ -63,7 +63,10 @@ void demo_circle() {
     gfx_mode_t old;
     gfx_slice_t* mask;
     gfx_strip_t* strip;
-    gfx_bmp_t* bmp = gfx_bmp_load_pbm(DEMO_ART, 1);  // block 0 only: gfx_bmp_optimise makes the other 7
+    gfx_bmp_t* bmp;
+
+    printf("preparing assets, wait...\n");
+    bmp = gfx_bmp_load_pbm(DEMO_ART, 1);            // block 0 only: gfx_bmp_optimise makes the other 7
     if (!bmp) { printf("can't load %s\n", DEMO_ART); return; }
     if (!gfx_bmp_optimise(bmp)) { gfx_bmp_free(bmp); return; }   // invert, then the 7 shifted copies
     strip = gfx_strip_new(bmp, DEMO_CARD_HEIGHT);
