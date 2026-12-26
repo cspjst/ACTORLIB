@@ -9,9 +9,10 @@
 #include "../include/MOUSE/mouse_types.h"
 
 typedef struct {
-    gfx_slice_t*    cursor;
-    gfx_slice_t*    mask;
-    gfx_point_t     pos;
+    gfx_slice_t*    cursor;         // cursor bitmap
+    gfx_slice_t*    mask;           // mask bitmap
+    gfx_point_t     mpos;           // mouse position
+    gfx_point_t     dpos;           // dx, dy offset
     mouse_position_and_button_status_t status;
 } mouse_cursor_t;
 

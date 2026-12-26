@@ -81,4 +81,10 @@
 #define gfx_slice_new           cga_hi_bmp_slice_new
 #define gfx_slice_free          cga_hi_bmp_slice_free
 
+/**
+ * load a portable bitmap return blit optimised bitmap
+ * (negated and rotated)
+ */
+gfx_bmp_t* gfx_bmp_load_pbm(const char* file_path);
+
 #endif
