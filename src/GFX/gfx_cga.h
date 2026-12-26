@@ -16,6 +16,7 @@
 #include "../include/CGA/cga_vram.h"
 #include "../include/CGA/HI/cga_hi_blit.h"
 #include "../include/CGA/HI/cga_hi_bmp.h"
+#include "../include/CGA/HI/cga_hi_bmp_pbm.h"
 #include "../include/CGA/HI/cga_hi_bmp_strip.h"
 #include "../include/CGA/HI/cga_hi_cls.h"
 #include "../include/ENV/env_video_mode.h"
@@ -73,6 +74,7 @@
 
 // bitmaps, strips and slices
 #define gfx_bmp_load_raw        cga_hi_bmp_load_raw
+#define gfx_bmp_load_pbm        cga_hi_bmp_load_pbm
 #define gfx_bmp_free            cga_hi_bmp_free
 #define gfx_strip_new           cga_hi_bmp_strip_new
 #define gfx_strip_load_raw      cga_hi_bmp_strip_load_raw
@@ -81,10 +83,6 @@
 #define gfx_slice_new           cga_hi_bmp_slice_new
 #define gfx_slice_free          cga_hi_bmp_slice_free
 
-/**
- * load a portable bitmap return blit optimised bitmap
- * (negated and rotated)
- */
-gfx_bmp_t* gfx_bmp_load_pbm(const char* file_path);
+
 
 #endif

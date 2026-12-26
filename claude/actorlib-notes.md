@@ -21,6 +21,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **This session (24–25 Dec) was mostly across all eight repos:** DSALIB founded, the setup guide, audit, transfer and vendor scripts, and the C style guide (signed off by Jeremy, 25 Dec). See the Audit section above.
 - **In ACTORLIB:** CGA 0.2.2, BIOS 0.9.1, ENV 0.0.2 and MOUSE 0.2.0 re-vendored from fresh releases. The ACTORLIB Todo list is empty: the four image_ cards are no longer there, and the ring buffer card moved to the DSALIB board.
 - **Next session:** Jeremy will start in DSALIB with the ring buffer (DSALIB notes, "Start here").
+- **clangd (26 Dec):** `.clangd` passes `-DGFX_CGA` to clangd, as CMake does to wcc, so the `#define GFX_CGA` Jeremy added to `gfx.h` on 25 Dec for Zed's squiggles is no longer needed. While it stays, wcc warns W140 (CMake's `GFX_CGA` is 1, the header's is empty) and a build with no adapter chosen no longer stops. Checked: without the define, clangd reports 0 diagnostics in ACTORLIB with the `.clangd`, and 54 without it.
 - `src/main.c` has `test_gfx()` commented out and runs the card demo (Jeremy's change).
 
 ## Handover (21 Dec 2026)

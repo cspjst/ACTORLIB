@@ -50,6 +50,7 @@
  *
  * bitmaps, strips and slices
  *   gfx_bmp_load_raw(path)                  gfx_bmp_free(bmp)
+ *   gfx_bmp_load_pbm(path, block_count)     a PBM (P4) file into block 0, as stored: PBM 1 is black
  *   gfx_strip_new(bmp, cell_height)         gfx_strip_load_raw(path)    gfx_strip_free(strip)
  *   gfx_strip_slice(strip, n)
  *   gfx_slice_new(bmp, y, height)           gfx_slice_free(slice)
@@ -58,8 +59,6 @@
  */
 #ifndef GFX_H
 #define GFX_H
-
-#define GFX_CGA
 
 #if defined(GFX_CGA)
 #include "gfx_cga.h"
@@ -84,7 +83,7 @@
  || !defined(gfx_blit_draw)
 #error the adapter mapping is missing a mode, sync, screen, block or blit call
 #endif
-#if !defined(gfx_bmp_load_raw) || !defined(gfx_bmp_free) \
+#if !defined(gfx_bmp_load_raw) || !defined(gfx_bmp_load_pbm) || !defined(gfx_bmp_free) \
  || !defined(gfx_strip_new) || !defined(gfx_strip_load_raw) || !defined(gfx_strip_free) \
  || !defined(gfx_strip_slice) || !defined(gfx_slice_new) || !defined(gfx_slice_free)
 #error the adapter mapping is missing a bitmap, strip or slice call
