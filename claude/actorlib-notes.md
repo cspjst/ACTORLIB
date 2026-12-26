@@ -101,8 +101,8 @@ Two CGALIB results from 21 Dec that ACTORLIB must follow:
   - It owns the strips and slices, and everything after it borrows. If adopted, this replaces "strips the stage owns" below and settles who owns the pack's art.
   - Caching means a name loads once and a cell is sliced once. No eviction, as handlers hold pointers into the strips; everything is freed together. The array of sets has a fixed capacity, as callers hold pointers into it.
   - It hides the file type, the adapter's file extension and the preshifts, including any halving to even x only.
-- **CARDPACK.CG8 is a plain bitmap, not a strip file** (no footer): load it with `cga_hi_bmp_load_raw`, then `cga_hi_bmp_strip_new(bmp, 40)`. Both are on the gfx_ card's list of calls.
-- **Open:** raw or PBM art. CARDPACK.pbm is 12,055 bytes against 96,008; `cga_hi_bmp_load_pbm` and `cga_hi_bmp_rotate_right_all` can build the shifts at load. Not timed on an XT.
+- **CARDPACK.CG8 was a plain bitmap, not a strip file** (an 8-byte header, no footer); replaced by CARDPACK.pbm on 26 Dec, see below.
+- **PBM art (Jeremy, 26 Dec), to save space on the install disk:** img/CARDPACK.CG8 (96,008 bytes) deleted and replaced by a copy of CGALIB's img/CARDPACK.pbm (12,055 bytes). The demo and the gfx_ test load it with `gfx_bmp_load_pbm(path, 1)` and then `gfx_bmp_optimise` (Jeremy's, in GFX/gfx_cga.c), which inverts it and builds the 7 shifted copies. Checked (Claude, 26 Dec): simulating invert and rotate_right_all on the PBM gives the CG8's 96,000 bytes of image data exactly, and all 15 gfx_ checks pass with it in headless DOSBox-X. Load time on an XT not measured.
 
 ### Drag and drop (planning, 21 Dec, evening)
 Cards: `drag_and_drop_manager_t` https://trello.com/c/PHRABgyI, `mover_t` https://trello.com/c/q8QjsyGT, `drop_site_t` https://trello.com/c/iaV7nlGr

@@ -40,6 +40,8 @@ file(GLOB ACTOR_SOURCES
 file(GLOB TEST_SOURCES
     CONFIGURE_DEPENDS
     *.c
+    ACTOR/*.c
+    GFX/*.c
     TEST/*.c
     DEMO/*.c
 )

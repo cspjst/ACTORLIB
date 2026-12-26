@@ -83,6 +83,12 @@
 #define gfx_slice_new           cga_hi_bmp_slice_new
 #define gfx_slice_free          cga_hi_bmp_slice_free
 
-
+/**
+ * optimise a bitmap loaded by gfx_bmp_load_pbm for gfx_blit_draw, in place:
+ * + invert block 0, as PBM 1 is black and CGA 1 is white
+ * + fill blocks 1..7 with block 0 rotated right 1..7 pixels, so x mod 8 picks the block
+ * @see cga_hi_bmp_invert and cga_hi_bmp_rotate_right_all, which do the two steps
+ */
+gfx_bmp_t* gfx_bmp_optimise(gfx_bmp_t* bmp);
 
 #endif

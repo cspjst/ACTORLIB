@@ -7,7 +7,7 @@
 
 /**
  * check the gfx_ layer against the screen, then drag a card across it
- * run from bin/, needs ..\img\CARDPACK.CG8
+ * run from bin/, needs ..\img\CARDPACK.PBM
  * results go to the screen and to TESTGFX.TXT
  * returns the number of failed checks
  */

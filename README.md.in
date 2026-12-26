@@ -29,7 +29,7 @@ Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libra
 
 | Library | Vendored as | Version | Minimum |
 |---|---|---|---|
-| [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.2.2 | 0.2 (`ACTOR_MIN_CGA_VERSION`) |
+| [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.2.3 | 0.2 (`ACTOR_MIN_CGA_VERSION`) |
 | [MOUSELIB](https://github.com/cspjst/MOUSELIB) | `MOUSE` | 0.2.0 | 0.2 (`ACTOR_MIN_MOUSE_VERSION`) |
 | [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.2 | 0.0 (`ACTOR_MIN_ENV_VERSION`) |
 | [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.1 | 0.9 (`ACTOR_MIN_BIOS_VERSION`) |

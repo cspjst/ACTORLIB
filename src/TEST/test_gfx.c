@@ -14,7 +14,7 @@
 #include "test_gfx.h"
 #include "../GFX/gfx.h"
 
-#define TEST_ART        "..\\img\\CARDPACK.CG8"
+#define TEST_ART        "..\\img\\CARDPACK.PBM"
 #define TEST_LOG        "TESTGFX.TXT"
 #define TEST_CELL       40      // cell height
 #define TEST_CELLS      60
@@ -104,7 +104,8 @@ int test_gfx() {
     FILE* f;
 
     test_macros();
-    bmp = gfx_bmp_load_raw(TEST_ART);
+    bmp = gfx_bmp_load_pbm(TEST_ART, 1);
+    if (bmp && !gfx_bmp_optimise(bmp)) { gfx_bmp_free(bmp); bmp = NULL; }
     if (bmp) strip = gfx_strip_new(bmp, TEST_CELL);
     if (bmp && !strip) gfx_bmp_free(bmp);
     if (strip) {

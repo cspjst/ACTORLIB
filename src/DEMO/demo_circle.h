@@ -7,7 +7,7 @@
 
 /**
  * every card face and back, masked, fanned around a circle over grey
- * run from bin/, needs ..\img\CARDPACK.CG8
+ * run from bin/, needs ..\img\CARDPACK.PBM
  * waits for ENTER before changing mode and again before changing back
  */
 void demo_circle();

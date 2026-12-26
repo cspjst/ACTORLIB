@@ -11,7 +11,7 @@
 #include "demo_circle.h"
 #include "../GFX/gfx.h"
 
-#define DEMO_ART            "..\\img\\CARDPACK.CG8"
+#define DEMO_ART            "..\\img\\CARDPACK.PBM"
 #define DEMO_CARD_HEIGHT    40
 #define DEMO_FACES          52      // cells 0..51 are the faces
 #define DEMO_MASK_CELL      53
@@ -63,8 +63,9 @@ void demo_circle() {
     gfx_mode_t old;
     gfx_slice_t* mask;
     gfx_strip_t* strip;
-    gfx_bmp_t* bmp = gfx_bmp_load_raw(DEMO_ART);
+    gfx_bmp_t* bmp = gfx_bmp_load_pbm(DEMO_ART, 1);  // block 0 only: gfx_bmp_optimise makes the other 7
     if (!bmp) { printf("can't load %s\n", DEMO_ART); return; }
+    if (!gfx_bmp_optimise(bmp)) { gfx_bmp_free(bmp); return; }   // invert, then the 7 shifted copies
     strip = gfx_strip_new(bmp, DEMO_CARD_HEIGHT);
     if (!strip) { gfx_bmp_free(bmp); return; }
     mask = gfx_strip_slice(strip, DEMO_MASK_CELL);
