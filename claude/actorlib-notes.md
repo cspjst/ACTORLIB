@@ -16,6 +16,13 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (26 Dec 2026)
+
+- **Jeremy's work since 25 Dec:** a mouse cursor in `src/ACTOR/mouse_cursor.h` (`mouse_cursor_t`: cursor and mask slices, mouse position, offset, INT 33h status; `_new`, `_free`, `_init`, `_update` declared, not written) and `img/cursors.pbm` (70c3f0f, bddae0b). Claude noted on 26 Dec that the `mouse_cursor_` names sit in MOUSELIB's `mouse_` namespace; not yet decided.
+- **`gfx_bmp_load_pbm` (Claude, at Jeremy's request, 26 Dec):** mapped to `cga_hi_bmp_load_pbm(path, block_count)`, listed in `gfx.h` and required by its check. It loads block 0 as stored; inverting and preshifting for blits is a separate step, still to come (Jeremy). Committed by Jeremy with his own changes in the same files (ad8ae08, 26 Dec): the `#define GFX_CGA` removed from `gfx.h`, and the stub removed from `gfx_cga.c`, which is now only an `#include` and has no author header (the audit flags it).
+- **clangd:** `.clangd` and `compile_flags.txt` added to all eight repos (Claude, at Jeremy's request, 26 Dec). Jeremy committed ACTORLIB's in ad8ae08; the other seven are uncommitted. See the setup guide, section 9.
+- **Next session:** DSALIB's ring buffer is still waiting (DSALIB notes, "Start here"), unless Jeremy carries on with the cursor here.
+
 ## Handover (25 Dec 2026)
 
 - **This session (24–25 Dec) was mostly across all eight repos:** DSALIB founded, the setup guide, audit, transfer and vendor scripts, and the C style guide (signed off by Jeremy, 25 Dec). See the Audit section above.
