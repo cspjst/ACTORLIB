@@ -23,6 +23,13 @@ The plan so far: only the gfx_ layer is written. Dashed lines are proposed, unde
 
 ![How ACTORLIB's pieces relate: the stage and its backdrop, actors and their managers, cards, image handlers, drag and drop, and the gfx.h layer over CGALIB](resources/actorlib-relationships.svg)
 
+## Gallery
+
+| | |
+|:---:|:---:|
+| ![The card circle: 52 faces and 6 backs round a grey dither, CGA 640 x 200](resources/gallery/card_circle.png) | ![The card circle being drawn, from DOSBox-X](resources/gallery/card_circle.gif) |
+| The card circle demo (DOSBox-X raw screenshot) | Drawing it (DOSBox-X video, as a GIF) |
+
 ## Dependencies
 
 Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libraries in `src/lib/<LIB>.lib`.
