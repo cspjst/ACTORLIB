@@ -4,7 +4,7 @@
  */
 #include <stdio.h>
 
-#include "TEST/test_gfx.h"
+//#include "TEST/test_gfx.h"
 #include "DEMO/demo_circle.h"
 
 int main() {

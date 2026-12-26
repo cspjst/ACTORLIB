@@ -1,8 +1,4 @@
 /**
- *  @author      Jeremy Simon Thornton
- *  @copyright   2026 Jeremy Simon Thornton
- */
-/**
  * The card circle from CGALIB's test_hi_blit_circle, on the gfx_ layer. Written by Claude.
  */
 #include <stdio.h>
