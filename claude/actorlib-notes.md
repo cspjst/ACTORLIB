@@ -18,7 +18,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 
 ## Handover (26 Dec 2026)
 
-- **Jeremy's work since 25 Dec:** a mouse cursor in `src/ACTOR/mouse_cursor.h` (`mouse_cursor_t`: cursor and mask slices, mouse position, offset, INT 33h status; `_new`, `_free`, `_init`, `_update` declared, not written) and `img/cursors.pbm` (70c3f0f, bddae0b). Claude noted on 26 Dec that the `mouse_cursor_` names sit in MOUSELIB's `mouse_` namespace; not yet decided.
+- **Jeremy's work since 25 Dec:** a mouse cursor in `src/ACTOR/actor_cursor.h` (`actor_cursor_t`: cursor and mask slices, mouse position, offset, INT 33h status; `_new`, `_free`, `_init`, `_update` declared, not written) and `img/cursors.pbm` (70c3f0f, bddae0b). Claude noted on 26 Dec that the `mouse_cursor_` names sat in MOUSELIB's `mouse_` namespace; Jeremy had them renamed `actor_cursor_`, header `actor_cursor.h` (26 Dec).
 - **`gfx_bmp_load_pbm` (Claude, at Jeremy's request, 26 Dec):** mapped to `cga_hi_bmp_load_pbm(path, block_count)`, listed in `gfx.h` and required by its check. It loads block 0 as stored; inverting and preshifting for blits is a separate step, still to come (Jeremy). Committed by Jeremy with his own changes in the same files (ad8ae08, 26 Dec): the `#define GFX_CGA` removed from `gfx.h`, and the stub removed from `gfx_cga.c`, which is now only an `#include` and has no author header (the audit flags it).
 - **clangd:** `.clangd` and `compile_flags.txt` added to all eight repos (Claude, at Jeremy's request, 26 Dec). Jeremy committed ACTORLIB's in ad8ae08; the other seven are uncommitted. See the setup guide, section 9.
 - **Next session:** DSALIB's ring buffer is still waiting (DSALIB notes, "Start here"), unless Jeremy carries on with the cursor here.
