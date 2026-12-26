@@ -12,7 +12,7 @@ typedef struct {
     gfx_slice_t*    cursor;         // cursor bitmap
     gfx_slice_t*    mask;           // mask bitmap
     gfx_point_t     mpos;           // mouse position
-    gfx_point_t     dpos;           // dx, dy offset
+    gfx_point_t     dpos;           // hotspot
     mouse_position_and_button_status_t status;
 } actor_cursor_t;
 
