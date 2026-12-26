@@ -19,7 +19,7 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 
 ## Design
 
-The plan so far: only the gfx_ layer is written. Dashed lines are proposed, undecided or for later.
+The plan so far: Dashed lines are proposed, undecided or for later.
 
 ![How ACTORLIB's pieces relate: the stage and its backdrop, actors and their managers, cards, image handlers, drag and drop, and the gfx.h layer over CGALIB](resources/actorlib-relationships.svg)
 
