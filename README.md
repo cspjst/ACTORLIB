@@ -5,7 +5,7 @@
 ██╔══██║██║        ██║   ██║   ██║██╔══██╗██║     ██║██╔══██╗
 ██║  ██║╚██████╗   ██║   ╚██████╔╝██║  ██║███████╗██║██████╔╝
 ╚═╝  ╚═╝ ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝╚═════╝
- © Jeremy Simon Thornton 2026 v 0.0.0
+ © Jeremy Simon Thornton 2026 v 0.0.1
 ```
 # ACTORLIB
 C99/8086 library for actors on a stage: z-ordered, masked sprites with save-under, managed in groups.
@@ -36,7 +36,7 @@ Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libra
 
 | Library | Vendored as | Version | Minimum |
 |---|---|---|---|
-| [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.2.6 | 0.2 (`ACTOR_MIN_CGA_VERSION`) |
-| [MOUSELIB](https://github.com/cspjst/MOUSELIB) | `MOUSE` | 0.2.0 | 0.2 (`ACTOR_MIN_MOUSE_VERSION`) |
-| [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.2 | 0.0 (`ACTOR_MIN_ENV_VERSION`) |
-| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.1 | 0.9 (`ACTOR_MIN_BIOS_VERSION`) |
+| [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.2.7 | 0.2.6 (`ACTOR_MIN_CGA_VERSION`) |
+| [MOUSELIB](https://github.com/cspjst/MOUSELIB) | `MOUSE` | 0.2.1 | 0.2.0 (`ACTOR_MIN_MOUSE_VERSION`) |
+| [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.3 | 0.0.0 (`ACTOR_MIN_ENV_VERSION`) |
+| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.2 | 0.9.0 (`ACTOR_MIN_BIOS_VERSION`) |

@@ -7,7 +7,7 @@
 
 #define ACTOR_VERSION_MAJOR  0
 #define ACTOR_VERSION_MINOR  0
-#define ACTOR_VERSION_PATCH  0
+#define ACTOR_VERSION_PATCH  1
 
 /**
  * single comparable value: 0xMMmm (major high byte, minor low byte)
@@ -15,12 +15,18 @@
  */
 #define ACTOR_VERSION        ((ACTOR_VERSION_MAJOR << 8) | ACTOR_VERSION_MINOR)
 
-#define ACTOR_VERSION_STRING "0.0.0"
+/**
+ * full comparable value: 0xMMmmpp (major, minor and patch a byte each), a long
+ * for the minimum-version checks, which must be able to name a patch
+ */
+#define ACTOR_VERSION_FULL   ((ACTOR_VERSION_MAJOR * 65536L) | (ACTOR_VERSION_MINOR << 8) | ACTOR_VERSION_PATCH)
 
-#define ACTOR_MIN_CGA_VERSION   0x0002
-#define ACTOR_MIN_MOUSE_VERSION 0x0002
-#define ACTOR_MIN_ENV_VERSION   0x0000
-#define ACTOR_MIN_BIOS_VERSION  0x0009
+#define ACTOR_VERSION_STRING "0.0.1"
+
+#define ACTOR_MIN_CGA_VERSION   0x000206
+#define ACTOR_MIN_MOUSE_VERSION 0x000200
+#define ACTOR_MIN_ENV_VERSION   0x000000
+#define ACTOR_MIN_BIOS_VERSION  0x000900
 
 /**
 * @brief   Version of ACTOR.LIB as built.

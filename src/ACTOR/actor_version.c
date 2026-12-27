@@ -8,22 +8,22 @@
 #include "../include/ENV/env_version.h"
 #include "../include/BIOS/bios_version.h"
 
-#if CGA_VERSION < ACTOR_MIN_CGA_VERSION
+#if CGA_VERSION_FULL < ACTOR_MIN_CGA_VERSION
 #pragma message("found CGALIB " CGA_VERSION_STRING)
 #error vendored CGALIB headers incorrect version
 #endif
 
-#if MOUSE_VERSION < ACTOR_MIN_MOUSE_VERSION
+#if MOUSE_VERSION_FULL < ACTOR_MIN_MOUSE_VERSION
 #pragma message("found MOUSELIB " MOUSE_VERSION_STRING)
 #error vendored MOUSELIB headers incorrect version
 #endif
 
-#if ENV_VERSION < ACTOR_MIN_ENV_VERSION
+#if ENV_VERSION_FULL < ACTOR_MIN_ENV_VERSION
 #pragma message("found ENVLIB " ENV_VERSION_STRING)
 #error vendored ENVLIB headers incorrect version
 #endif
 
-#if BIOS_VERSION < ACTOR_MIN_BIOS_VERSION
+#if BIOS_VERSION_FULL < ACTOR_MIN_BIOS_VERSION
 #pragma message("found BIOSLIB " BIOS_VERSION_STRING)
 #error vendored BIOSLIB headers incorrect version
 #endif
