@@ -20,7 +20,9 @@ actor_cursor_t* actor_cursor_new(gfx_strip_t* bmp);
 
 void actor_cursor_free(actor_cursor_t* cursor);
 
-void actor_cursor_init(gfx_strip_t* bmp);
+void actor_cursor_init(actor_cursor_t* cursor, gfx_strip_t* bmp);
+
+//void actor_cursor_deinit(actor_cursor_t* cursor)
 
 void actor_cursor_update(actor_cursor_t* cursor);
 
