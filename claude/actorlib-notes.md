@@ -16,6 +16,24 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (27 Dec 2026): re-vendor CGALIB 0.2.6
+
+From the CGALIB session of 27 Dec. Jeremy: re-vendor CGALIB, use its new headers as appropriate, and raise the minimum CGALIB version to 0.2.6.
+
+- **First, CGALIB must be released at 0.2.6.** `vendor.sh` copies a sibling's release from its `lib/` and `include/`, and CGALIB's release was still 0.2.3 on 27 Dec, with source at 0.2.6. Run CGALIB's `transfer.sh` before `vendor.sh CGALIB` here.
+- **What changed in CGALIB (0.2.4 to 0.2.6, Jeremy's, 27 Dec):**
+  - `cga_hi_bmp_slice.h` (0.2.4): `cga_hi_bmp_slice_t`, `cga_hi_bmp_slice_new` and `_free` moved out of `cga_hi_bmp.h`.
+  - `cga_hi_bmp_rotate.h` (0.2.5): `cga_hi_bmp_rotate_right` and `cga_hi_bmp_rotate_right_all` moved out of `cga_hi_bmp.h`.
+  - `cga_hi_bmp_transform.h` (0.2.5): `cga_hi_bmp_invert` moved out of `cga_hi_bmp.h`.
+  - 0.2.6: `cga_hi_bmp_init(bmp, w, h, block_count)` and `cga_hi_bmp_deinit(bmp)`, for a stack or embedded bitmap (deinit frees the blocks and leaves the struct; never `cga_hi_bmp_free` one from init). `cga_hi_bmp_slice_init(slice, bmp, y, h)`, which needs no release, as a slice owns nothing. `_new` and `_free` are now built on them.
+  - The function names and their machine code are unchanged by the moves.
+- **Headers to use here:**
+  - `GFX/gfx_cga.c` calls `cga_hi_bmp_invert` and `cga_hi_bmp_rotate_right_all`, so it won't compile after the re-vendor until it includes `../include/CGA/HI/cga_hi_bmp_transform.h` and `../include/CGA/HI/cga_hi_bmp_rotate.h`.
+  - `GFX/gfx_cga.h` maps `gfx_slice_t`, `gfx_slice_new` and `gfx_slice_free`. It still gets them through `cga_hi_bmp_strip.h`, but should include `../include/CGA/HI/cga_hi_bmp_slice.h` itself.
+  - The new `_init` and `_deinit` calls have no `gfx_` names yet; mapping them is Jeremy's call. Slices held by value (e.g. in `look_t` or `actor_cursor_t`) could use `cga_hi_bmp_slice_init` and need no free.
+- **Minimum version 0.2.6: the check can't say it yet.** `ACTOR_MIN_CGA_VERSION` is compared with `CGA_VERSION`, which is `(major << 8) | minor`, so it holds 0.2 and no patch: 0.2.3 and 0.2.6 are the same value, 0x0002. To require 0.2.6, `actor_version.c` would also have to test `CGA_VERSION_PATCH` (in `cga_version.h`), for example with an `ACTOR_MIN_CGA_PATCH` of 6. How is Jeremy's decision. The README's Minimum column (`README.md.in`) says 0.2 and would change to 0.2.6 to match.
+- After the re-vendor, `vendor.sh` updates the README table's version, then rebuild: the build runs the minimum-version checks.
+
 ## Handover (26 Dec 2026)
 
 - **Jeremy's work since 25 Dec:** a mouse cursor in `src/ACTOR/actor_cursor.h` (`actor_cursor_t`: cursor and mask slices, mouse position, offset, INT 33h status; `_new`, `_free`, `_init`, `_update` declared, not written) and `img/CURSORS.PBM` (70c3f0f, bddae0b). Claude noted on 26 Dec that the `mouse_cursor_` names sat in MOUSELIB's `mouse_` namespace; Jeremy had them renamed `actor_cursor_`, header `actor_cursor.h` (26 Dec).
