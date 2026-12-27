@@ -18,6 +18,9 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 
 ## Handover (27 Dec 2026): re-vendor CGALIB 0.2.6
 
+**Done (Claude, at Jeremy's request, 27 Dec, late):** CGALIB 0.2.6 vendored with `vendor.sh CGA` (it wants the short name: `vendor.sh CGALIB` looks for `../CGALIBLIB`), and the README table updated to 0.2.6. Workshop edits: `gfx_cga.c` includes `cga_hi_bmp_rotate.h` and `cga_hi_bmp_transform.h`, `gfx_cga.h` includes `cga_hi_bmp_slice.h`. Builds and links; the only warnings are two W107s from Jeremy's `actor_cursor` stubs (`_new`, `_load_pbm`), which will stop `transfer.sh` until they return. Commit 968b3c6's title said this re-vendor was done, but it only added this handover; the re-vendor itself is the commit after it.
+Still Jeremy's: the minimum-version patch check (below) and `gfx_` names for the `_init` / `_deinit` calls. The steps below are kept as the record of the plan.
+
 From the CGALIB session of 27 Dec. Jeremy: re-vendor CGALIB, use its new headers as appropriate, and raise the minimum CGALIB version to 0.2.6.
 
 - **First, CGALIB must be released at 0.2.6.** `vendor.sh` copies a sibling's release from its `lib/` and `include/`, and CGALIB's release was still 0.2.3 on 27 Dec, with source at 0.2.6. Run CGALIB's `transfer.sh` before `vendor.sh CGALIB` here.
