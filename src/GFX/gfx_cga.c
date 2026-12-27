@@ -4,6 +4,9 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#include "../include/CGA/HI/cga_hi_bmp_rotate.h"
+#include "../include/CGA/HI/cga_hi_bmp_transform.h"
+
 gfx_bmp_t* gfx_bmp_optimise(gfx_bmp_t* bmp) {
     if (!bmp || !bmp->blocks[0]) { errno = EINVAL; goto error; }
     bmp->block_count = CGA_HI_BMP_MAX_BLOCKS;

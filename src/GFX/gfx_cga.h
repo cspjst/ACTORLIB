@@ -17,6 +17,7 @@
 #include "../include/CGA/HI/cga_hi_blit.h"
 #include "../include/CGA/HI/cga_hi_bmp.h"
 #include "../include/CGA/HI/cga_hi_bmp_pbm.h"
+#include "../include/CGA/HI/cga_hi_bmp_slice.h"
 #include "../include/CGA/HI/cga_hi_bmp_strip.h"
 #include "../include/CGA/HI/cga_hi_cls.h"
 #include "../include/ENV/env_video_mode.h"
