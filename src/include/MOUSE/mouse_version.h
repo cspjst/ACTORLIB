@@ -7,7 +7,7 @@
 
 #define MOUSE_VERSION_MAJOR  0
 #define MOUSE_VERSION_MINOR  2
-#define MOUSE_VERSION_PATCH  0
+#define MOUSE_VERSION_PATCH  1
 
 /**
  * single comparable value: 0xMMmm (major high byte, minor low byte)
@@ -15,10 +15,16 @@
  */
 #define MOUSE_VERSION        ((MOUSE_VERSION_MAJOR << 8) | MOUSE_VERSION_MINOR)
 
-#define MOUSE_VERSION_STRING "0.2.0"
+/**
+ * full comparable value: 0xMMmmpp (major, minor and patch a byte each), a long
+ * for the minimum-version checks, which must be able to name a patch
+ */
+#define MOUSE_VERSION_FULL   ((MOUSE_VERSION_MAJOR * 65536L) | (MOUSE_VERSION_MINOR << 8) | MOUSE_VERSION_PATCH)
 
-#define MOUSE_MIN_BIOS_VERSION 0x0009
-#define MOUSE_MIN_ENV_VERSION  0x0000
+#define MOUSE_VERSION_STRING "0.2.1"
+
+#define MOUSE_MIN_BIOS_VERSION 0x000900
+#define MOUSE_MIN_ENV_VERSION  0x000000
 
 /**
 * @brief   Version of MOUSE.LIB as built.
