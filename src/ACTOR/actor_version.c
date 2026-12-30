@@ -7,6 +7,7 @@
 #include "../include/MOUSE/mouse_version.h"
 #include "../include/ENV/env_version.h"
 #include "../include/BIOS/bios_version.h"
+#include "../include/FXP/fxp_version.h"
 
 #if CGA_VERSION_FULL < ACTOR_MIN_CGA_VERSION
 #pragma message("found CGALIB " CGA_VERSION_STRING)
@@ -26,6 +27,11 @@
 #if BIOS_VERSION_FULL < ACTOR_MIN_BIOS_VERSION
 #pragma message("found BIOSLIB " BIOS_VERSION_STRING)
 #error vendored BIOSLIB headers incorrect version
+#endif
+
+#if FXP_VERSION_FULL < ACTOR_MIN_FXP_VERSION
+#pragma message("found FXPLIB " FXP_VERSION_STRING)
+#error vendored FXPLIB headers incorrect version
 #endif
 
 unsigned int actor_version() {

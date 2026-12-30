@@ -27,6 +27,7 @@
 #define ACTOR_MIN_MOUSE_VERSION 0x000200
 #define ACTOR_MIN_ENV_VERSION   0x000000
 #define ACTOR_MIN_BIOS_VERSION  0x000900
+#define ACTOR_MIN_FXP_VERSION   0x000100
 
 /**
 * @brief   Version of ACTOR.LIB as built.

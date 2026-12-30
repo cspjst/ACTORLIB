@@ -29,6 +29,7 @@ set(CGA_LIB   ${CMAKE_CURRENT_SOURCE_DIR}/lib/CGA.lib)
 set(MOUSE_LIB ${CMAKE_CURRENT_SOURCE_DIR}/lib/MOUSE.lib)
 set(ENV_LIB   ${CMAKE_CURRENT_SOURCE_DIR}/lib/ENV.lib)
 set(BIOS_LIB  ${CMAKE_CURRENT_SOURCE_DIR}/lib/BIOS.lib)   # ENV.lib calls into BIOS.lib
+set(FXP_LIB   ${CMAKE_CURRENT_SOURCE_DIR}/lib/FXP.lib)
 
 # Sources
 # Library code: ACTOR/*.c; GFX/ is headers only
@@ -66,9 +67,9 @@ if(MAKE_LIB)
     add_library(ACTORLIB STATIC ${ACTOR_SOURCES})
     set_target_properties(ACTORLIB PROPERTIES OUTPUT_NAME ACTOR)
     add_executable(TEST ${TEST_SOURCES})
-    target_link_libraries(TEST PRIVATE ACTORLIB ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB})
+    target_link_libraries(TEST PRIVATE ACTORLIB ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB} ${FXP_LIB})
 else()
     # Everything compiled straight into TEST.exe
     add_executable(TEST ${TEST_SOURCES} ${ACTOR_SOURCES})
-    target_link_libraries(TEST PRIVATE ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB})
+    target_link_libraries(TEST PRIVATE ${CGA_LIB} ${MOUSE_LIB} ${ENV_LIB} ${BIOS_LIB} ${FXP_LIB})
 endif()
