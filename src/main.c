@@ -11,7 +11,7 @@
 int main() {
     printf("ACTORLIB!\n");
     //test_gfx();
-    demo_cursors();
-    //demo_circle();
+    //demo_cursors();
+    demo_circle();
     return 0;
 }
