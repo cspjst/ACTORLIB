@@ -16,6 +16,20 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (30 Dec 2026): FXPLIB vendored, demos on FXPLIB
+
+- **FXPLIB 0.1.0 is vendored** (`src/include/FXP/`, `src/lib/FXP.lib`). It's linked in both build modes and checked by `ACTOR_MIN_FXP_VERSION` (0x000100). The README's dependency table lists it.
+- **The demos use FXPLIB live** (Jeremy, 30 Dec: "use the fxp functions live dont build a table dont worry about making it a circle to the viewer i want to see how fxp performs"):
+  - every position is `fxp_part_whole(fxp_mul(r, fxp_cos(a)))`, and the same with `fxp_sin` for y;
+  - BAM8 angles, one radius, no aspect correction;
+  - `demo_sin.h` is deleted.
+  - **The cursor demo** first times 81,920 positions on the BIOS clock, and prints the orbit's frames a second after you leave.
+  - **The card circle** prints how long placing and drawing took.
+- **DOSBox-X at cycles=max:** 6.7 us a position, 59 frames a second; the circle took 0 ticks (too fast for the 55 ms tick).
+- **Next:** the Todo card "ACTORLIB: time the FXPLIB demos on 86Box, then the real XT". The cursor card is still first in Todo.
+- **At shutdown, `src/main.c` and `bin/TEST.exe` held Jeremy's uncommitted switch to `demo_circle()`.** I left it uncommitted.
+- **Headless runs of the interactive demos:** DOSBox-X's `autotype -w 3 -p 2 enter enter enter enter` in the autoexec, before `TEST.EXE > OUT.TXT`.
+
 ## Handover (27 Dec 2026): re-vendor CGALIB 0.2.6
 
 - **Next session: start with the cursor (Jeremy, 27 Dec).** Trello card "ACTORLIB: actor_cursor_t - write the cursor (start here, 28 Dec)", top of Todo, has its state and what's to hand. Jeremy's edits to `src/ACTOR/actor_cursor.c` and `.h` (`_init(cursor, bmp)`, a commented-out `_deinit`) are uncommitted, deliberately. The stubs give two W107s.
