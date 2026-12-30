@@ -8,6 +8,7 @@
 #include "../include/ENV/env_version.h"
 #include "../include/BIOS/bios_version.h"
 #include "../include/FXP/fxp_version.h"
+#include "../include/DSA/dsa_version.h"
 
 #if CGA_VERSION_FULL < ACTOR_MIN_CGA_VERSION
 #pragma message("found CGALIB " CGA_VERSION_STRING)
@@ -32,6 +33,11 @@
 #if FXP_VERSION_FULL < ACTOR_MIN_FXP_VERSION
 #pragma message("found FXPLIB " FXP_VERSION_STRING)
 #error vendored FXPLIB headers incorrect version
+#endif
+
+#if DSA_VERSION_FULL < ACTOR_MIN_DSA_VERSION
+#pragma message("found DSALIB " DSA_VERSION_STRING)
+#error vendored DSALIB headers incorrect version
 #endif
 
 unsigned int actor_version() {
