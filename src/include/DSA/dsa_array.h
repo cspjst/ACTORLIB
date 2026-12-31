@@ -9,7 +9,7 @@
  *  + size
  *  + capacity
  * dsa_array_push_back, _get, _put, _back, _pop_back, _remove, _clear and _for_each work on any such struct, whatever the element type
- * @note the caller supplies the storage: static char buf[16]; dsa_char_array_t a = DSA_ARRAY(buf);
+ * @note the caller supplies the storage: static char buf[16]; dsa_char_array_t a = dsa_array_make(buf);
  */
 #ifndef DSA_ARRAY_H
 #define DSA_ARRAY_H
@@ -41,8 +41,9 @@ typedef struct {
 /**
  * initialiser for an empty array on buf, taking the capacity from its size
  * @warn buf must be the array itself, not a pointer to it
+ * @warn only where the array is declared: a = dsa_array_make(buf) later on does not compile
  */
-#define DSA_ARRAY(buf)  {(buf), 0, sizeof(buf) / sizeof((buf)[0])}
+#define dsa_array_make(buf)  {(buf), 0, sizeof(buf) / sizeof((buf)[0])}
 
 /**
  * append val to the end of arr, a struct, @note not a pointer to one
