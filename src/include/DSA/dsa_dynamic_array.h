@@ -8,7 +8,7 @@
  *  + at
  *  + size
  *  + capacity
- * dsa_dynamic_array_push_back, _back, _pop_back, _remove, _clear, _for_each and _free
+ * dsa_dynamic_array_push_back, _back, _pop_back, _erase, _erase_unordered, _clear, _for_each and _free
  * work on any such struct, whatever the element type
  * @note read or change element i as arr.at[i]
  * @warn at[i] is not checked, unlike at() in C++: keep i below arr.size
@@ -21,8 +21,9 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 
-#define DSA_DYNAMIC_ARRAY_DEFAULT_CAPACITY  256     // elements allocated on the first append
+#define DSA_DYNAMIC_ARRAY_DEFAULT_CAPACITY  64      // elements allocated on the first append
 
 /**
  * the next capacity when an array is full: x 1.5
@@ -113,14 +114,26 @@ typedef struct {
     ((arr).size == 0 ? false : (*(out) = (arr).at[--(arr).size], true))
 
 /**
- * remove element i of arr, a struct, @note not a pointer to one, by moving the last element into its place
- * true if removed, false if i is out of range
- * @warn does not keep the order
+ * erase element i of arr, a struct, @note not a pointer to one, moving the elements after it down one: as erase in C++
+ * true if erased, false if i is out of range
+ * @note keeps the order, O(n): use dsa_dynamic_array_erase_unordered when the order doesn't matter
+ * @warn arr and i are evaluated more than once, so they must have no side effects
+ * @warn in a for_each the element after the gap is skipped: loop down from size - 1 by index instead
+ * @warn an array of pointers: does not free what the elements point to
+ */
+#define dsa_dynamic_array_erase(arr, i) \
+    ((i) < (arr).size ? (memmove(&(arr).at[i], &(arr).at[(i) + 1], \
+        ((arr).size - (i) - 1) * sizeof(*(arr).at)), --(arr).size, true) : false)
+
+/**
+ * erase element i of arr, a struct, @note not a pointer to one, by moving the last element into its place
+ * true if erased, false if i is out of range
+ * @warn does not keep the order, O(1): the swap and pop of C++, erase_unsorted in EASTL
  * @warn arr and i are evaluated more than once, so they must have no side effects
  * @warn in a for_each the element moved into the gap is skipped: loop down from size - 1 by index instead
  * @warn an array of pointers: does not free what the elements point to
  */
-#define dsa_dynamic_array_remove(arr, i) \
+#define dsa_dynamic_array_erase_unordered(arr, i) \
     ((i) < (arr).size ? (--(arr).size, (arr).at[i] = (arr).at[(arr).size], true) : false)
 
 /**
