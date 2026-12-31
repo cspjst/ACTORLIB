@@ -16,6 +16,37 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (1 Jan 2027): actors, the cursor, movers
+
+- **`actor_t` (`actor.h` / `.c`, workshop f6d0760, 1076c0f, 04b00b7):**
+  - it embeds `actor_composite_t`, so an actor owns actors;
+  - `pos` is a `gfx_point_t` in screen pixels. Jeremy tried fixed point first; 10:6 stopped at x = 511 of 640;
+  - `actor_ops_t` extends the component's ops with virtual `paint` and `update`;
+  - `actor_base_paint` paints the children in order, and `actor_base_update` runs the actor's mover, then updates the children;
+  - the movers: `actor_mover_t` is const, borrowed and shared, and works from a `tick`. `actor_set_mover`, and `actor_move_by` / `_to`, which move everything below too.
+- **`actor_orbit_t`** (`actor_orbit.h` / `.c`): a mover for a parent ("the orbit is the parent its children are offset"). It turns the children round the parent's pos, evenly spaced, with live FXPLIB maths.
+- **`actor_cursor_t` extends `actor_t`:**
+  - `pos` is the hotspot (`dpos` was renamed `hotspot`);
+  - its paint override blits at `actor_cursor_corner`, and it owns its two slices;
+  - `_update` and `_load_pbm` are still Jeremy's stubs.
+- **The cursor demo:** a stage with a sway mover (the demo's own `sway_t`), a ring with the orbit, and 5 cursors, hotspots from `CURSORS.POS`, with a line for each step of preparing the assets. **30 frames a second on Jeremy's XT**, just over one retrace a frame. The benchmark runs for many seconds on an XT, which first looked like a crash.
+- **Jeremy's calls today:**
+  - no base-is-first compile-time checks ("overkill"): removed everywhere;
+  - `set_parent` over add and remove;
+  - DSALIB's `erase` / `erase_unordered` / chainable `find`.
+- **Trello tidied (1 Jan):**
+  - cursor, actor_t and timing cards moved to Done;
+  - new Done cards for the composite and the update/movers, and one on DSALIB's board;
+  - actor_manager_t archived (the composite replaced it);
+  - the mover card is now "a glide mover";
+  - the card, pack and stack cards were updated to the actor tree.
+- **Loose ends:**
+  - `README.md.in`'s design diagram (`resources/actorlib-relationships.svg`) still shows actor managers and the 21 Dec plan. It needs redrawing for the composite tree.
+  - No real tests yet for the composite, actor or orbit. Claude's scratch tests passed, but they aren't in the repo.
+  - z is unused: painting goes by child order.
+  - `gfx_cga.c` got its `@author` header (1 Jan), so the audit is clean for ACTORLIB.
+- **Next:** "mouse_update_position" (the only Todo card), i.e. `actor_cursor_update` from the mouse; then the glide mover and cards.
+
 ## Handover (31 Dec 2026): the composite
 
 - **`actor_composite.h` / `.c`: done, under Jeremy's name** (c49a36d, 7e0f205, 0cff465). It's based on his QUESTLIB `quest_composite.h` (github.com/ifknot/QUESTLIB), with the arena dropped: "parent to own children they will self register".
