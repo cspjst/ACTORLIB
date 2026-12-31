@@ -45,7 +45,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
   - Tests: Jeremy decided (1 Jan) that for graphics, users will be content with demos; correctness tests are for libraries like FXPLIB. So no test programs for the composite, actor or orbit; the demos show them working.
   - z is unused: painting goes by child order.
   - `gfx_cga.c` got its `@author` header (1 Jan), so the audit is clean for ACTORLIB.
-- **Next:** "mouse_update_position" (the only Todo card), i.e. `actor_cursor_update` from the mouse; then the glide mover and cards.
+- **Next:** a mouse mover (Todo card "a mouse mover - an actor follows the mouse"). Jeremy decided (1 Jan) the cursor follows the mouse through a mover, not an update override; `actor_cursor_update` is deleted. Then the glide mover and cards.
 
 ## Handover (31 Dec 2026): the composite
 
