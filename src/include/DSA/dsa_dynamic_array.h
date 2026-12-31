@@ -8,7 +8,7 @@
  *  + at
  *  + size
  *  + capacity
- * dsa_dynamic_array_push_back, _back, _pop_back, _erase, _erase_unordered, _clear, _for_each and _free
+ * dsa_dynamic_array_push_back, _back, _pop_back, _find, _erase, _erase_unordered, _clear, _for_each and _free
  * work on any such struct, whatever the element type
  * @note read or change element i as arr.at[i]
  * @warn at[i] is not checked, unlike at() in C++: keep i below arr.size
@@ -22,6 +22,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "dsa_bytes.h"
 
 #define DSA_DYNAMIC_ARRAY_DEFAULT_CAPACITY  64      // elements allocated on the first append
 
@@ -97,6 +99,18 @@ typedef struct {
     for (type* it = (arr).at; it != (arr).at + (arr).size; ++it)
 
 /**
+ * the index of the first element of arr, a struct, @note not a pointer to one, equal to val, or arr.size if
+ * there is none, as find in C++ returns end()
+ *  if (dsa_dynamic_array_find(arr, x) < arr.size) ...
+ *  dsa_dynamic_array_erase(arr, dsa_dynamic_array_find(arr, x));     // erases the first x, if there is one
+ * @warn val must be a variable, not a constant: the macro takes its address (int x = 30; not 30)
+ * @note compares byte for byte: numbers and pointers; a struct only where it has no padding (RETROLIB's -zp1)
+ * @warn arr is evaluated more than once, so it must have no side effects; val is evaluated once
+ */
+#define dsa_dynamic_array_find(arr, val) \
+    dsa_find_bytes((arr).at, (arr).size, sizeof(*(arr).at), &(val))
+
+/**
  * copy the last element of arr, a struct, @note not a pointer to one, to *out and leave it in the array
  * true if copied, false if empty and *out is unchanged
  * @warn arr is evaluated more than once, so it must have no side effects
@@ -117,24 +131,23 @@ typedef struct {
  * erase element i of arr, a struct, @note not a pointer to one, moving the elements after it down one: as erase in C++
  * true if erased, false if i is out of range
  * @note keeps the order, O(n): use dsa_dynamic_array_erase_unordered when the order doesn't matter
- * @warn arr and i are evaluated more than once, so they must have no side effects
+ * @warn arr is evaluated more than once, so it must have no side effects; i is evaluated once
  * @warn in a for_each the element after the gap is skipped: loop down from size - 1 by index instead
  * @warn an array of pointers: does not free what the elements point to
  */
 #define dsa_dynamic_array_erase(arr, i) \
-    ((i) < (arr).size ? (memmove(&(arr).at[i], &(arr).at[(i) + 1], \
-        ((arr).size - (i) - 1) * sizeof(*(arr).at)), --(arr).size, true) : false)
+    dsa_erase_bytes((arr).at, &(arr).size, sizeof(*(arr).at), (i))
 
 /**
  * erase element i of arr, a struct, @note not a pointer to one, by moving the last element into its place
  * true if erased, false if i is out of range
  * @warn does not keep the order, O(1): the swap and pop of C++, erase_unsorted in EASTL
- * @warn arr and i are evaluated more than once, so they must have no side effects
+ * @warn arr is evaluated more than once, so it must have no side effects; i is evaluated once
  * @warn in a for_each the element moved into the gap is skipped: loop down from size - 1 by index instead
  * @warn an array of pointers: does not free what the elements point to
  */
 #define dsa_dynamic_array_erase_unordered(arr, i) \
-    ((i) < (arr).size ? (--(arr).size, (arr).at[i] = (arr).at[(arr).size], true) : false)
+    dsa_erase_unordered_bytes((arr).at, &(arr).size, sizeof(*(arr).at), (i))
 
 /**
  * empty arr, a struct, @note not a pointer to one, keeping its storage for reuse
