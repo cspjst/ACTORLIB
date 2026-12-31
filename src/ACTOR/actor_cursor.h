@@ -8,21 +8,52 @@
 #include "../GFX/gfx.h"
 #include "../include/MOUSE/mouse_types.h"
 
+#include "actor.h"
+
+/**
+ * a mouse cursor as an actor: its pos (the actor's) is the hotspot, the point that selects
+ * + paints its image through its mask, placed so the hotspot lands on pos
+ * + owns its two slices, made from a borrowed strip of image and mask pairs (img\CURSORS.PBM: pair n is cells 2n, 2n + 1)
+ * + the hotspot is the select point's offset in the cell: the centre of a cross, the tip of a finger (img\CURSORS.POS)
+ */
 typedef struct {
+    actor_t         base;
     gfx_slice_t*    cursor;         // cursor bitmap
     gfx_slice_t*    mask;           // mask bitmap
-    gfx_point_t     mpos;           // mouse position
-    gfx_point_t     dpos;           // hotspot
+    gfx_point_t     hotspot;        // the select point, in the cell
     mouse_position_and_button_status_t status;
 } actor_cursor_t;
 
-actor_cursor_t* actor_cursor_new(gfx_strip_t* bmp);
+/**
+ * a cursor showing pair n of strip, with its hotspot, at 0, 0, unregistered
+ * the strip is borrowed: keep it until the cursor is freed
+ * @warn leaves cursor->cursor or ->mask NULL if a slice can't be made: actor_cursor_new checks
+ */
+void actor_cursor_init(actor_cursor_t* cursor, gfx_strip_t* strip, uint16_t pair, gfx_point_t hotspot);
 
+/**
+ * frees the cursor's two slices, then the actor's children, as actor_deinit
+ * @warn cursor must have no parent: free it instead, or set its parent to NULL first
+ */
+void actor_cursor_deinit(actor_cursor_t* cursor);
+
+/**
+ * a cursor from the heap, given to parent unless parent is NULL
+ * @return the cursor, or NULL and errno set
+ */
+actor_cursor_t* actor_cursor_new(actor_composite_t* parent, gfx_strip_t* strip, uint16_t pair, gfx_point_t hotspot);
+
+/**
+ * free cursor and anything below it
+ * @note accepts NULL
+ */
 void actor_cursor_free(actor_cursor_t* cursor);
 
-void actor_cursor_init(actor_cursor_t* cursor, gfx_strip_t* bmp);
-
-//void actor_cursor_deinit(actor_cursor_t* cursor)
+/**
+ * where the cursor paints: the top left of its cell, pos less the hotspot, packed
+ * @note a save-under of the cell's width and height at this point covers all its paint touches
+ */
+uint32_t actor_cursor_corner(const actor_cursor_t* cursor);
 
 void actor_cursor_update(actor_cursor_t* cursor);
 

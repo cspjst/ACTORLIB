@@ -3,7 +3,8 @@
  *  @copyright   2026 Jeremy Simon Thornton
  *
  * an actor, actor_t, keeps the position and appearance of one interactive element on the stage: a card, a pile, a cursor
- * + position x, y in fxp16_t 10:6 fixed point, so motion can be fractional; actor_xpos / _ypos round to pixels
+ * + position pos, a gfx_point_t in screen pixels: pos.x, pos.y, or pos.u packed, as the blits and blocks take it
+ *   fractional motion belongs to whatever moves the actor, which writes whole pixels here
  * + z and bounds: z is not used yet (painting goes by child order), bounds are for hit testing
  * + an actor is a composite (actor_composite.h): it can hold actors, and owns them, so a pile holds its cards
  * + paint is virtual: actor_paint calls the type's paint; the default, actor_base_paint, paints the children in order,
@@ -13,7 +14,7 @@
  * @warn an actor's children must be actors: actor_base_paint calls each one's paint
  * @note a type, e.g. a card:
  *  typedef struct { actor_t base; gfx_slice_t* face; } card_t;
- *  card_paint(a):   blit the face at actor_xpos(a), actor_ypos(a), then actor_base_paint(a) for any children
+ *  card_paint(a):   blit the face at a->pos.u, then actor_base_paint(a) for any children
  *  card_deinit(c):  release what a card owns, then actor_deinit((actor_t*)c)
  *  static const actor_ops_t CARD_OPS = { { card_deinit }, card_paint };
  *  card_init(c):    actor_init(&c->base, &CARD_OPS), then the card's own fields
@@ -27,8 +28,6 @@
 
 #include "actor_composite.h"
 
-#include "../include/FXP/fxp_types.h"
-#include "../include/FXP/fxp_conversions.h"
 
 #include "../GFX/gfx.h"
 
@@ -46,8 +45,7 @@ typedef struct {
 
 struct actor_t {
     actor_composite_t base;     // an actor can hold actors: a pile holds its cards
-    fxp16_t     x;
-    fxp16_t     y;
+    gfx_point_t pos;            // screen pixels
     uint16_t    z;
     gfx_rect_t  bounds;
 };
@@ -92,14 +90,5 @@ actor_t* actor_new(actor_composite_t* parent);
  * @note accepts NULL
  */
 void actor_free(actor_t* actor);
-
-static inline int16_t actor_xpos(actor_t* actor) {
-    return fxp_unfix_round(actor->x);
-}
-
-static inline int16_t actor_ypos(actor_t* actor) {
-    return fxp_unfix_round(actor->y);
-}
-
 
 #endif

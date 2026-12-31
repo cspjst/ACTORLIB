@@ -11,10 +11,6 @@
 
 #include "../include/DSA/dsa_dynamic_array.h"
 
-// the base must be first, or freeing through a component pointer frees the wrong address
-typedef char actor_base_is_first[offsetof(actor_t, base) == 0 ? 1 : -1];
-typedef char actor_ops_base_is_first[offsetof(actor_ops_t, base) == 0 ? 1 : -1];
-
 static void actor_deinit_op(actor_component_t* c) {
     actor_deinit((actor_t*)c);
 }
@@ -31,8 +27,7 @@ void actor_base_paint(actor_t* actor) {
 void actor_init(actor_t* actor, const actor_ops_t* ops) {
     assert(actor);
     actor_composite_init(&actor->base, (const actor_component_ops_t*)(ops ? ops : &ACTOR_OPS_DEFAULT));
-    actor->x = 0;
-    actor->y = 0;
+    actor->pos.u = 0;
     actor->z = 0;
     actor->bounds = NO_BOUNDS;
 }

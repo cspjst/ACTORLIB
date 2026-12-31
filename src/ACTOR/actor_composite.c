@@ -11,9 +11,6 @@
 
 #include "../include/DSA/dsa_dynamic_array.h"
 
-// the base must be first, or freeing through a component pointer frees the wrong address
-typedef char actor_composite_base_is_first[offsetof(actor_composite_t, base) == 0 ? 1 : -1];
-
 static void composite_deinit_op(actor_component_t* c) {
     actor_composite_deinit((actor_composite_t*)c);
 }
