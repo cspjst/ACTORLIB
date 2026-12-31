@@ -7,14 +7,14 @@
  * + children register themselves: a _new given a parent adds the new object to it
  * + teardown is virtual: each type's ops->deinit releases what that type owns, then calls its base's deinit
  * + the base is the first member at every level, so a pointer to any type is a pointer to its component
- * + children keep their order: add appends, remove closes the gap
- * @warn only an object from a _new may be added to a parent: the parent frees it
+ * + one call moves a child, as setParent in Qt: actor_component_set_parent, and children keep their order
+ * @warn only an object from a _new may be given a parent: the parent frees it
  * @note a subclass, e.g. a pile of cards:
  *  typedef struct { actor_composite_t base; ... } pile_t;
  *  pile_deinit(c):  release what a pile owns, then actor_composite_deinit((actor_composite_t*)c)
  *  static const actor_component_ops_t PILE_OPS = { pile_deinit };
  *  pile_init(p):    actor_composite_init(&p->base, &PILE_OPS), then the pile's own fields
- *  pile_new(parent): malloc, pile_init, then if (parent) actor_composite_add(parent, (actor_component_t*)p)
+ *  pile_new(parent): malloc, pile_init, then actor_component_set_parent((actor_component_t*)p, parent)
  *  pile_free(p):    actor_component_free((actor_component_t*)p)
  */
 #ifndef ACTOR_COMPOSITE_H
@@ -32,7 +32,7 @@ typedef struct {
 
 struct actor_component_t {
     const actor_component_ops_t* ops;
-    actor_component_t* parent;              // NULL at the root; set only by actor_composite_add and _remove
+    actor_component_t* parent;              // NULL at the root; set only by actor_component_set_parent
 };
 
 typedef struct {
@@ -53,7 +53,7 @@ void actor_component_init(actor_component_t* c, const actor_component_ops_t* ops
 
 /**
  * the plain component owns nothing, so this only marks c as torn down
- * @warn c must not be registered: free it instead, or remove it from its parent first
+ * @warn c must have no parent: free it instead, or set its parent to NULL first
  */
 void actor_component_deinit(actor_component_t* c);
 
@@ -76,7 +76,7 @@ void actor_composite_init(actor_composite_t* c, const actor_component_ops_t* ops
 
 /**
  * free every child, last first, each through its own deinit, then the child array
- * @warn c must not be registered: free it instead, or remove it from its parent first
+ * @warn c must have no parent: free it instead, or set its parent to NULL first
  */
 void actor_composite_deinit(actor_composite_t* c);
 
@@ -93,16 +93,14 @@ actor_composite_t* actor_composite_new(actor_composite_t* parent);
 void actor_composite_free(actor_composite_t* c);
 
 /**
- * append child to parent's children and make parent its parent
- * @warn child must be unregistered: remove it from its old parent first
+ * make parent own child, as setParent in Qt: child leaves its old parent, if any, and goes last in parent's
+ * children, on top; the other children keep their order
+ * NULL parent leaves child unowned: the caller frees it
+ * @note the same parent again moves child to the top
+ * @warn only an object from a _new may be given a parent: the parent frees it
+ * @warn parent must not be child, or below it (asserted)
  * @note asserts if the child array can't grow (DSALIB's push_back)
  */
-void actor_composite_add(actor_composite_t* parent, actor_component_t* child);
-
-/**
- * take child out of parent's children, keeping the others' order; parent no longer owns it
- * @return child, or NULL if it isn't one of parent's
- */
-actor_component_t* actor_composite_remove(actor_composite_t* parent, actor_component_t* child);
+void actor_component_set_parent(actor_component_t* child, actor_composite_t* parent);
 
 #endif

@@ -19,6 +19,18 @@ static void composite_deinit_op(actor_component_t* c) {
 static const actor_component_ops_t ACTOR_COMPONENT_OPS = { actor_component_deinit };
 static const actor_component_ops_t ACTOR_COMPOSITE_OPS = { composite_deinit_op };
 
+// take child out of its parent's children, keeping the others' order: they are drawn in it
+static void unparent(actor_component_t* child) {
+    actor_composite_t* parent = (actor_composite_t*)child->parent;
+    for (size_t i = 0; i < parent->children.size; ++i) {
+        if (parent->children.at[i] == child) {
+            dsa_dynamic_array_erase(parent->children, i);
+            break;
+        }
+    }
+    child->parent = NULL;
+}
+
 void actor_component_init(actor_component_t* c, const actor_component_ops_t* ops) {
     assert(c);
     c->ops = ops ? ops : &ACTOR_COMPONENT_OPS;
@@ -34,7 +46,7 @@ actor_component_t* actor_component_new(actor_composite_t* parent) {
     actor_component_t* c = malloc(sizeof(*c));
     if (!c) { errno = ENOMEM; goto error; }
     actor_component_init(c, NULL);
-    if (parent) actor_composite_add(parent, c);
+    actor_component_set_parent(c, parent);
     return c;
 
 error:
@@ -44,7 +56,7 @@ error:
 
 void actor_component_free(actor_component_t* c) {
     if (!c) return;
-    if (c->parent) actor_composite_remove((actor_composite_t*)c->parent, c);   // freed on its own: unregister
+    if (c->parent) unparent(c);             // freed on its own: off its parent first
     c->ops->deinit(c);
     free(c);
 }
@@ -60,7 +72,7 @@ void actor_composite_deinit(actor_composite_t* c) {
     actor_component_t* child;
     assert(c && !c->base.parent);
     while (dsa_dynamic_array_pop_back(c->children, &child)) {   // last first: nothing shifts
-        child->parent = NULL;               // so it doesn't unregister from the array being emptied
+        child->parent = NULL;               // already off the array: don't search the array being emptied
         actor_component_free(child);        // its own deinit, and so its children's, then free
     }
     dsa_dynamic_array_free(c->children);
@@ -71,7 +83,7 @@ actor_composite_t* actor_composite_new(actor_composite_t* parent) {
     actor_composite_t* c = malloc(sizeof(*c));
     if (!c) { errno = ENOMEM; goto error; }
     actor_composite_init(c, NULL);
-    if (parent) actor_composite_add(parent, &c->base);
+    actor_component_set_parent(&c->base, parent);
     return c;
 
 error:
@@ -83,20 +95,13 @@ void actor_composite_free(actor_composite_t* c) {
     actor_component_free((actor_component_t*)c);
 }
 
-void actor_composite_add(actor_composite_t* parent, actor_component_t* child) {
-    assert(parent && child && !child->parent);
-    dsa_dynamic_array_push_back(parent->children, child);
-    child->parent = &parent->base;
-}
-
-actor_component_t* actor_composite_remove(actor_composite_t* parent, actor_component_t* child) {
-    assert(parent && child);
-    for (size_t i = 0; i < parent->children.size; ++i) {
-        if (parent->children.at[i] == child) {
-            dsa_dynamic_array_erase(parent->children, i);   // keeps the order: the children are drawn in it
-            child->parent = NULL;
-            return child;
-        }
+void actor_component_set_parent(actor_component_t* child, actor_composite_t* parent) {
+    assert(child);
+    for (actor_component_t* up = (actor_component_t*)parent; up; up = up->parent)
+        assert(up != child);                // no loops: parent is not child, nor below it
+    if (child->parent) unparent(child);
+    if (parent) {
+        dsa_dynamic_array_push_back(parent->children, child);
+        child->parent = &parent->base;
     }
-    return NULL;
 }
