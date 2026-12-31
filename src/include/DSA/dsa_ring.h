@@ -11,7 +11,7 @@
  *  + capacity
  * dsa_ring_offer, _peek and _poll work on any such struct, whatever the element type
  * head and tail run free and are masked on use, so tail - head is the element count
- * @note the caller supplies the storage: static char buf[16]; dsa_char_ring_t r = {buf, 0, 0, 16};
+ * @note the caller supplies the storage: static char buf[16]; dsa_char_ring_t r = DSA_RING(buf);
  * @warn capacity must be a power of 2, at most 32768
  */
 #ifndef DSA_RING_H
@@ -40,6 +40,12 @@ typedef struct {
     volatile size_t tail;
     size_t          capacity;
 } dsa_isr_char_ring_t;
+
+/**
+ * initialiser for an empty ring on buf, taking the capacity from its size
+ * @warn buf must be the array itself, not a pointer to it, and its size a power of 2
+ */
+#define DSA_RING(buf)   {(buf), 0, 0, sizeof(buf) / sizeof((buf)[0])}
 
 /**
  * add val at the tail of ring, a struct, @note not a pointer to one

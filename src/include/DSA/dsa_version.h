@@ -6,7 +6,7 @@
 #define DSA_VERSION_H
 
 #define DSA_VERSION_MAJOR  0
-#define DSA_VERSION_MINOR  1
+#define DSA_VERSION_MINOR  2
 #define DSA_VERSION_PATCH  0
 
 /**
@@ -21,7 +21,7 @@
  */
 #define DSA_VERSION_FULL   ((DSA_VERSION_MAJOR * 65536L) | (DSA_VERSION_MINOR << 8) | DSA_VERSION_PATCH)
 
-#define DSA_VERSION_STRING "0.1.0"
+#define DSA_VERSION_STRING "0.2.0"
 
 /**
 * @brief   Version of DSA.LIB as built.
