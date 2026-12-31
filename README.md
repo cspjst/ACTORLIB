@@ -41,4 +41,4 @@ Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libra
 | [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.3 | 0.0.0 (`ACTOR_MIN_ENV_VERSION`) |
 | [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.2 | 0.9.0 (`ACTOR_MIN_BIOS_VERSION`) |
 | [FXPLIB](https://github.com/cspjst/FXPLIB) | `FXP` | 0.1.0 | 0.1.0 (`ACTOR_MIN_FXP_VERSION`) |
-| [DSALIB](https://github.com/cspjst/DSALIB) | `DSA` | 0.3.0 | 0.3.0 (`ACTOR_MIN_DSA_VERSION`) |
+| [DSALIB](https://github.com/cspjst/DSALIB) | `DSA` | 0.4.1 | 0.4.0 (`ACTOR_MIN_DSA_VERSION`) |

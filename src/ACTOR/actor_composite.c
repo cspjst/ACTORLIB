@@ -22,12 +22,7 @@ static const actor_component_ops_t ACTOR_COMPOSITE_OPS = { composite_deinit_op }
 // take child out of its parent's children, keeping the others' order: they are drawn in it
 static void unparent(actor_component_t* child) {
     actor_composite_t* parent = (actor_composite_t*)child->parent;
-    for (size_t i = 0; i < parent->children.size; ++i) {
-        if (parent->children.at[i] == child) {
-            dsa_dynamic_array_erase(parent->children, i);
-            break;
-        }
-    }
+    dsa_dynamic_array_erase(parent->children, dsa_dynamic_array_find(parent->children, child));
     child->parent = NULL;
 }
 
