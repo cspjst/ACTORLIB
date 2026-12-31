@@ -18,7 +18,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 
 ## Handover (30 Dec 2026): FXPLIB vendored, demos on FXPLIB
 
-- **DSALIB 0.1.0 is vendored too** (98cf360, from a DSALIB session late on 30 Dec): `src/include/DSA/`, `src/lib/DSA.lib`. It's linked in both build modes, checked by `ACTOR_MIN_DSA_VERSION` (0x000100) and listed in the README's dependency table. It has a fixed array, a dynamic array and a ring buffer, one ring type being safe to share with an interrupt handler. No ACTORLIB code uses it yet. Both build modes compile without warnings; the rebuilt `TEST.exe` wasn't run.
+- **DSALIB 0.2.0 is vendored too** (6c3bf0e, 31 Dec; first vendored as 0.1.0 in 98cf360, late on 30 Dec): `src/include/DSA/`, `src/lib/DSA.lib`. It's linked in both build modes, checked by `ACTOR_MIN_DSA_VERSION` (0x000100) and listed in the README's dependency table. It has a fixed array, a dynamic array and a ring buffer, one ring type being safe to share with an interrupt handler. No ACTORLIB code uses it yet, so the minimum is still 0.1.0: raise it to 0.2.0 (0x000200) with the first code that does, as 0.2.0 renamed `append` to `push_back` and added most of the array macros. Both build modes compile without warnings; the rebuilt `TEST.exe` wasn't run.
 - **FXPLIB 0.1.0 is vendored** (`src/include/FXP/`, `src/lib/FXP.lib`). It's linked in both build modes and checked by `ACTOR_MIN_FXP_VERSION` (0x000100). The README's dependency table lists it.
 - **The demos use FXPLIB live** (Jeremy, 30 Dec: "use the fxp functions live dont build a table dont worry about making it a circle to the viewer i want to see how fxp performs"):
   - every position is `fxp_part_whole(fxp_mul(r, fxp_cos(a)))`, and the same with `fxp_sin` for y;
