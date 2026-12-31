@@ -2,12 +2,13 @@
  *  @author      Jeremy Simon Thornton
  *  @copyright   2026 Jeremy Simon Thornton
  *
- * Provides a parent-child relationship management system for game entities
+ * the ownership tree under every actor: a component has a parent, a composite is a component with children
  * + a parent owns its children: freeing a composite frees every child below it, children first
  * + children register themselves: a _new given a parent adds the new object to it
  * + teardown is virtual: each type's ops->deinit releases what that type owns, then calls its base's deinit
  * + the base is the first member at every level, so a pointer to any type is a pointer to its component
  * + one call moves a child, as setParent in Qt: actor_component_set_parent, and children keep their order
+ * + errors: _new returns NULL and sets errno; a child array that can't grow asserts (DSALIB's push_back)
  * @warn only an object from a _new may be given a parent: the parent frees it
  * @note a subclass, e.g. a pile of cards:
  *  typedef struct { actor_composite_t base; ... } pile_t;
@@ -21,8 +22,6 @@
 #define ACTOR_COMPOSITE_H
 
 #include <stddef.h>
-
-#include "../include/DSA/dsa_dynamic_array.h"
 
 typedef struct actor_component_t actor_component_t;
 
