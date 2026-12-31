@@ -15,7 +15,7 @@ static void actor_deinit_op(actor_component_t* c) {
     actor_deinit((actor_t*)c);
 }
 
-static const actor_ops_t ACTOR_OPS_DEFAULT = { { actor_deinit_op }, actor_base_paint };
+static const actor_ops_t ACTOR_OPS_DEFAULT = { { actor_deinit_op }, actor_base_paint, actor_base_update };
 static const gfx_rect_t NO_BOUNDS;            // all zero: Watcom has no compound literal for this union
 
 void actor_base_paint(actor_t* actor) {
@@ -24,10 +24,36 @@ void actor_base_paint(actor_t* actor) {
         actor_paint((actor_t*)*child);
 }
 
+void actor_base_update(actor_t* actor, uint16_t tick) {
+    assert(actor);
+    if (actor->mover) actor->mover->move(actor->mover, actor, tick);
+    dsa_dynamic_array_for_each(actor_component_t*, child, actor->base.children)
+        actor_update((actor_t*)*child, tick);
+}
+
+void actor_set_mover(actor_t* actor, const actor_mover_t* mover) {
+    assert(actor);
+    actor->mover = mover;
+}
+
+void actor_move_by(actor_t* actor, int16_t dx, int16_t dy) {
+    assert(actor);
+    actor->pos.x += dx;
+    actor->pos.y += dy;
+    dsa_dynamic_array_for_each(actor_component_t*, child, actor->base.children)
+        actor_move_by((actor_t*)*child, dx, dy);
+}
+
+void actor_move_to(actor_t* actor, int16_t x, int16_t y) {
+    assert(actor);
+    actor_move_by(actor, x - (int16_t)actor->pos.x, y - (int16_t)actor->pos.y);
+}
+
 void actor_init(actor_t* actor, const actor_ops_t* ops) {
     assert(actor);
     actor_composite_init(&actor->base, (const actor_component_ops_t*)(ops ? ops : &ACTOR_OPS_DEFAULT));
     actor->pos.u = 0;
+    actor->mover = NULL;
     actor->z = 0;
     actor->bounds = NO_BOUNDS;
 }

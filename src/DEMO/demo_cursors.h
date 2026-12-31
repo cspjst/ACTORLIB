@@ -7,9 +7,9 @@
 /**
  * the 5 cursor image and mask pairs from CURSORS.PBM, block pasted, unmasked, in the centre of the screen:
  * a row of images, and under each its mask, so each pair can be judged as drawn
- * first prints what FXPLIB costs: the time to work out one cursor's position with fxp_cos, fxp_sin and fxp_mul
- * then, after ENTER, the 5 cursors as actor_cursor_t actors on a stage actor, masked over white, evenly spaced
- * round a circle and turning, each hotspot placed live every frame and the stage painted; afterwards prints the
+ * first prints what moving costs: the time to place one cursor, the stage's orbit working it out with FXPLIB
+ * then, after ENTER, the 5 cursors as actor_cursor_t actors, children of a stage actor whose move handler is an
+ * orbit, masked over white, evenly spaced round it and turning, the stage updated and painted each frame; afterwards prints the
  * frames a second; ENTER stops them where they are, and ENTER again leaves
  * run from bin/, needs ..\img\CURSORS.PBM and ..\img\CURSORS.POS
  * waits for ENTER before changing mode
