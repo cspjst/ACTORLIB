@@ -5,11 +5,13 @@
  * growable arrays on the heap, header only
  *
  * A compatible user array is any struct with the fields:
- *  + values
+ *  + at
  *  + size
  *  + capacity
- * dsa_dynamic_array_push_back, _get, _put, _back, _pop_back, _remove, _clear, _for_each and _free
+ * dsa_dynamic_array_push_back, _back, _pop_back, _remove, _clear, _for_each and _free
  * work on any such struct, whatever the element type
+ * @note read or change element i as arr.at[i]
+ * @warn at[i] is not checked, unlike at() in C++: keep i below arr.size
  * @note start an array zeroed, = {0}: realloc of NULL allocates the first block
  * @warn the caller frees the array when done, with dsa_dynamic_array_free
  */
@@ -33,19 +35,19 @@
 // 3 basic examples, declare other element types the same way
 
 typedef struct {
-    char*   values;
+    char*   at;
     size_t  size;
     size_t  capacity;
 } dsa_dynamic_char_array_t;
 
 typedef struct {
-    int*    values;
+    int*    at;
     size_t  size;
     size_t  capacity;
 } dsa_dynamic_int_array_t;
 
 typedef struct {
-    void**  values;
+    void**  at;
     size_t  size;
     size_t  capacity;
 } dsa_dynamic_void_ptr_array_t;
@@ -62,10 +64,10 @@ typedef struct {
     if ((arr).size == (arr).capacity) {     \
         if (!(arr).capacity) (arr).capacity = DSA_DYNAMIC_ARRAY_DEFAULT_CAPACITY;    \
         else (arr).capacity = DSA_DYNAMIC_ARRAY_GROW((arr).capacity);   \
-        (arr).values = realloc((arr).values, (arr).capacity * sizeof(*(arr).values));   \
-        assert((arr).values);               \
+        (arr).at = realloc((arr).at, (arr).capacity * sizeof(*(arr).at));   \
+        assert((arr).at);                   \
     }                                       \
-    (arr).values[(arr).size++] = val;       \
+    (arr).at[(arr).size++] = val;           \
 } while (0)
 
 /**
@@ -78,8 +80,8 @@ typedef struct {
  *  dsa_dynamic_array_free(arr);
  */
 #define dsa_dynamic_array_free(arr) do {    \
-    free((arr).values);                     \
-    (arr).values = NULL;                    \
+    free((arr).at);                         \
+    (arr).at = NULL;                        \
     (arr).size = (arr).capacity = 0;        \
 } while (0)
 
@@ -91,23 +93,7 @@ typedef struct {
  * @warn don't append to arr or free it in the loop: the elements may move
  */
 #define dsa_dynamic_array_for_each(type, it, arr) \
-    for (type* it = (arr).values; it != (arr).values + (arr).size; ++it)
-
-/**
- * the value of element i of arr, a struct, @note not a pointer to one
- * @note asserts if i is out of range
- * @warn arr and i are evaluated more than once, so they must have no side effects
- */
-#define dsa_dynamic_array_get(arr, i) \
-    (assert((i) < (arr).size), (arr).values[i])
-
-/**
- * replace element i of arr, a struct, @note not a pointer to one, with val
- * true if replaced, false if i is out of range: put never adds an element, see dsa_dynamic_array_push_back
- * @warn arr and i are evaluated more than once, so they must have no side effects
- */
-#define dsa_dynamic_array_put(arr, i, val) \
-    ((i) < (arr).size ? ((arr).values[i] = (val), true) : false)
+    for (type* it = (arr).at; it != (arr).at + (arr).size; ++it)
 
 /**
  * copy the last element of arr, a struct, @note not a pointer to one, to *out and leave it in the array
@@ -115,7 +101,7 @@ typedef struct {
  * @warn arr is evaluated more than once, so it must have no side effects
  */
 #define dsa_dynamic_array_back(arr, out) \
-    ((arr).size == 0 ? false : (*(out) = (arr).values[(arr).size - 1], true))
+    ((arr).size == 0 ? false : (*(out) = (arr).at[(arr).size - 1], true))
 
 /**
  * copy the last element of arr, a struct, @note not a pointer to one, to *out and remove it
@@ -124,7 +110,7 @@ typedef struct {
  * @warn arr is evaluated more than once, so it must have no side effects
  */
 #define dsa_dynamic_array_pop_back(arr, out) \
-    ((arr).size == 0 ? false : (*(out) = (arr).values[--(arr).size], true))
+    ((arr).size == 0 ? false : (*(out) = (arr).at[--(arr).size], true))
 
 /**
  * remove element i of arr, a struct, @note not a pointer to one, by moving the last element into its place
@@ -135,7 +121,7 @@ typedef struct {
  * @warn an array of pointers: does not free what the elements point to
  */
 #define dsa_dynamic_array_remove(arr, i) \
-    ((i) < (arr).size ? (--(arr).size, (arr).values[i] = (arr).values[(arr).size], true) : false)
+    ((i) < (arr).size ? (--(arr).size, (arr).at[i] = (arr).at[(arr).size], true) : false)
 
 /**
  * empty arr, a struct, @note not a pointer to one, keeping its storage for reuse

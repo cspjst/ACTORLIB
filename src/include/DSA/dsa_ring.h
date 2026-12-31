@@ -5,12 +5,13 @@
  * fixed capacity ring buffers, first in first out, header only
  *
  * A compatible user ring is any struct with the fields:
- *  + values
+ *  + slots
  *  + head
  *  + tail
  *  + capacity
  * dsa_ring_offer, _peek and _poll work on any such struct, whatever the element type
  * head and tail run free and are masked on use, so tail - head is the element count
+ * @note a slot is a place in the buffer, not in the queue: slots[0] is not the next out, use the macros
  * @note the caller supplies the storage: static char buf[16]; dsa_char_ring_t r = dsa_ring_make(buf);
  * @warn capacity must be a power of 2, at most 32768
  */
@@ -23,7 +24,7 @@
 // 2 basic examples, declare other element types the same way
 
 typedef struct {
-    char*   values;
+    char*   slots;
     size_t  head;
     size_t  tail;
     size_t  capacity;
@@ -35,7 +36,7 @@ typedef struct {
  * @warn not safe if both sides offer, or both poll
  */
 typedef struct {
-    volatile char*  values;
+    volatile char*  slots;
     volatile size_t head;
     volatile size_t tail;
     size_t          capacity;
@@ -55,7 +56,7 @@ typedef struct {
  */
 #define dsa_ring_offer(ring, val)                                   \
     ((ring).tail - (ring).head == (ring).capacity ? false :         \
-    ((ring).values[(ring).tail & ((ring).capacity - 1)] = (val),    \
+    ((ring).slots[(ring).tail & ((ring).capacity - 1)] = (val),     \
     (ring).tail++, true))
 
 /**
@@ -65,7 +66,7 @@ typedef struct {
  */
 #define dsa_ring_peek(ring, out)                                    \
     ((ring).tail == (ring).head ? false :                           \
-    (*(out) = (ring).values[(ring).head & ((ring).capacity - 1)], true))
+    (*(out) = (ring).slots[(ring).head & ((ring).capacity - 1)], true))
 
 /**
  * copy the head of ring, a struct, @note not a pointer to one, to *out and remove it
@@ -74,7 +75,7 @@ typedef struct {
  */
 #define dsa_ring_poll(ring, out)                                    \
     ((ring).tail == (ring).head ? false :                           \
-    (*(out) = (ring).values[(ring).head & ((ring).capacity - 1)],   \
+    (*(out) = (ring).slots[(ring).head & ((ring).capacity - 1)],    \
     (ring).head++, true))
 
 #endif

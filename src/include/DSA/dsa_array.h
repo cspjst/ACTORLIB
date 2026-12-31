@@ -5,35 +5,36 @@
  * fixed capacity arrays, header only
  *
  * A compatible user array is any struct with the fields:
- *  + values
+ *  + at
  *  + size
  *  + capacity
- * dsa_array_push_back, _get, _put, _back, _pop_back, _remove, _clear and _for_each work on any such struct, whatever the element type
+ * dsa_array_push_back, _back, _pop_back, _remove, _clear and _for_each work on any such struct, whatever the element type
+ * @note read or change element i as arr.at[i]
+ * @warn at[i] is not checked, unlike at() in C++: keep i below arr.size
  * @note the caller supplies the storage: static char buf[16]; dsa_char_array_t a = dsa_array_make(buf);
  */
 #ifndef DSA_ARRAY_H
 #define DSA_ARRAY_H
 
-#include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 
 // 3 basic examples, declare other element types the same way
 
 typedef struct {
-    char*   values;
+    char*   at;
     size_t  size;
     size_t  capacity;
 } dsa_char_array_t;
 
 typedef struct {
-    int*    values;
+    int*    at;
     size_t  size;
     size_t  capacity;
 } dsa_int_array_t;
 
 typedef struct {
-    void**  values;
+    void**  at;
     size_t  size;
     size_t  capacity;
 } dsa_void_ptr_array_t;
@@ -52,7 +53,7 @@ typedef struct {
  */
 #define dsa_array_push_back(arr, val)                               \
     ((arr).size == (arr).capacity ? false :                         \
-    ((arr).values[(arr).size++] = (val), true))
+    ((arr).at[(arr).size++] = (val), true))
 
 /**
  * loop over arr, a struct, @note not a pointer to one, first to last
@@ -62,23 +63,7 @@ typedef struct {
  * @note an element appended in the loop is visited too
  */
 #define dsa_array_for_each(type, it, arr) \
-    for (type* it = (arr).values; it != (arr).values + (arr).size; ++it)
-
-/**
- * the value of element i of arr, a struct, @note not a pointer to one
- * @note asserts if i is out of range
- * @warn arr and i are evaluated more than once, so they must have no side effects
- */
-#define dsa_array_get(arr, i) \
-    (assert((i) < (arr).size), (arr).values[i])
-
-/**
- * replace element i of arr, a struct, @note not a pointer to one, with val
- * true if replaced, false if i is out of range: put never adds an element, see dsa_array_push_back
- * @warn arr and i are evaluated more than once, so they must have no side effects
- */
-#define dsa_array_put(arr, i, val) \
-    ((i) < (arr).size ? ((arr).values[i] = (val), true) : false)
+    for (type* it = (arr).at; it != (arr).at + (arr).size; ++it)
 
 /**
  * copy the last element of arr, a struct, @note not a pointer to one, to *out and leave it in the array
@@ -86,7 +71,7 @@ typedef struct {
  * @warn arr is evaluated more than once, so it must have no side effects
  */
 #define dsa_array_back(arr, out) \
-    ((arr).size == 0 ? false : (*(out) = (arr).values[(arr).size - 1], true))
+    ((arr).size == 0 ? false : (*(out) = (arr).at[(arr).size - 1], true))
 
 /**
  * copy the last element of arr, a struct, @note not a pointer to one, to *out and remove it
@@ -95,7 +80,7 @@ typedef struct {
  * @warn arr is evaluated more than once, so it must have no side effects
  */
 #define dsa_array_pop_back(arr, out) \
-    ((arr).size == 0 ? false : (*(out) = (arr).values[--(arr).size], true))
+    ((arr).size == 0 ? false : (*(out) = (arr).at[--(arr).size], true))
 
 /**
  * remove element i of arr, a struct, @note not a pointer to one, by moving the last element into its place
@@ -106,7 +91,7 @@ typedef struct {
  * @warn an array of pointers: does not free what the elements point to
  */
 #define dsa_array_remove(arr, i) \
-    ((i) < (arr).size ? (--(arr).size, (arr).values[i] = (arr).values[(arr).size], true) : false)
+    ((i) < (arr).size ? (--(arr).size, (arr).at[i] = (arr).at[(arr).size], true) : false)
 
 /**
  * empty arr, a struct, @note not a pointer to one, its storage is untouched
