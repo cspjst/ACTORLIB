@@ -16,6 +16,32 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (31 Dec 2026): the composite
+
+- **`actor_composite.h` / `.c`: done, under Jeremy's name** (c49a36d, 7e0f205, 0cff465). It's based on his QUESTLIB `quest_composite.h` (github.com/ifknot/QUESTLIB), with the arena dropped: "parent to own children they will self register".
+  - **Ops table:** `actor_component_t` starts with a `const actor_component_ops_t* ops`, holding only `deinit` for now: the virtual teardown. Each type's deinit releases what it owns, then calls its base's deinit, and never frees.
+  - **`actor_component_free`** frees any type: off its parent, `ops->deinit`, `free`.
+  - **A composite's deinit** pops and frees every child, children first, then frees the array.
+  - **`_new(parent)` registers the new object; `_init` never does,** so an object on the stack can't end up owned.
+  - **`actor_component_set_parent(child, parent)`** replaces add and remove, as Qt's `setParent` (Jeremy's choice):
+    - the child goes last, on top, and the others keep their order;
+    - the same parent again raises it;
+    - NULL leaves it unowned;
+    - a loop is asserted.
+  - **A compile-time check** makes sure the base is first.
+- **Tested only by Claude's scratch program,** in `/private/tmp/claude-501/s/547570858276/scratchpad/comp/t.c`, which isn't in the repo. It covers parent links, ordered removal, moves, raising, unowning, subclass deinits and 5,000 rounds with no leak, counted in free 1 KB blocks. `_fheapchk` gives `_HEAPBADNODE` even after a plain `malloc` and `free` in this build, so it can't be used as a check. A real `src/TEST/test_composite.c` is still to write.
+- **DSALIB went from 0.2.5 to 0.4.1 along the way** (all Jeremy's choices):
+  - the dynamic array's first capacity is 64;
+  - `erase` and `erase_unordered` replace `remove`;
+  - `find` returns the index, or `size` if none;
+  - find and both erases go through inline helpers in `dsa_bytes.h`, so they chain.
+  ACTORLIB vendors 0.4.1, with the minimum at 0.4.0.
+- **Next, open:**
+  - more ops (draw, update, hit);
+  - where z lives: does the tree's order become the drawing order? Discussed, not decided;
+  - the cursor card;
+  - the 86Box timing card.
+
 ## Handover (30 Dec 2026): FXPLIB vendored, demos on FXPLIB
 
 - **DSALIB 0.2.5 is vendored too** (38c3f1f, 31 Dec; first vendored as 0.1.0 in 98cf360, late on 30 Dec): `src/include/DSA/`, `src/lib/DSA.lib`. It's linked in both build modes, checked by `ACTOR_MIN_DSA_VERSION` (0x000205) and listed in the README's dependency table. It has a fixed array, a dynamic array and a ring buffer, one ring type being safe to share with an interrupt handler. `actor_component_array_t` in `actor_composite.h` is declared for the dynamic array's macros, which look for its `at` field from 0.2.5 on (it was `values`), so 0.2.5 is the minimum. Nothing calls the macros yet. Both build modes compile without warnings; the rebuilt `TEST.exe` wasn't run.
