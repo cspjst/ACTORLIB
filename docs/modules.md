@@ -17,7 +17,7 @@
 | &nbsp;&nbsp;- wrap | Planned | off one side and on at the other |
 | [`actor_cursor_set_t`](../src/ACTOR/actor_cursor_set.h) | **Written** | the art for cursors: images, masks and hotspots, loaded together |
 | [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | **Written** | a cursor with one masked image and its hotspot |
-| `actor_event_handler_t` | Planned | interface: what an actor does when something happens to it, such as a click |
+| [`actor_event_handler_t`](../src/ACTOR/actor.h) | **Written** | interface: what an actor does when something happens to it, such as a click |
 | [`actor_mover_t`](../src/ACTOR/actor.h) | **Written** | interface: how an actor moves |
 | &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
 | &nbsp;&nbsp;- glide mover | Planned | glides an actor from one point to another |
