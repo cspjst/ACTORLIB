@@ -25,9 +25,10 @@ Solid boxes are written; dashed boxes and lines are proposed, undecided or for l
 
 ## Gallery
 
-| Demo | CGA mode 6: 640 x 200, 2 colours |
-|:---|:---:|
-| **Card circle**: 52 faces and 6 backs round a grey dither | ![The card circle being drawn, CGA 640 x 200](resources/gallery/card_circle.gif) |
+| CGA mode 6: 640 x 200, 2 colours |
+|:---:|
+| ![The card circle being drawn, CGA 640 x 200](resources/gallery/card_circle.gif) |
+| Card circle: 52 faces and 6 backs round a grey dither |
 
 ## Dependencies
 
