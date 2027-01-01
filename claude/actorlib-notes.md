@@ -16,6 +16,16 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGA re-vendored from CGALIB's new release.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (1 Jan 2027, later): docs, and the plan on Trello
+
+- **`docs/`** holds pages reached from the README, for retro programmers who know C and DOS (Jeremy chose a folder over the GitHub wiki). `docs/getting-started.md` is the first. It walks through `src/DEMO/demo_first.c`: keep the two the same. Other pages suggested: actors, your own actor, movers, graphics.
+- **README:** new description, gallery above the design, one column headed by its graphics mode, GIFs only.
+- **Root kept short:** scripts, clangd settings and `README.md.in` are in `src/` (see LIBFORGE's notes).
+- **New cards:** `stage_t` (the core game/app abstraction), `collision_detector` (a general interface; bounding box is one implementer), `dirty_rectangle_manager`, clock and `clock_watcher` (countdown and others implement it), label, and a ticking clock demo.
+- **Randomness became its own library,** PRNGLIB.
+- **Before a first release:** `ACTOR.lib` is built from `ACTOR/*.c` only, so it leaves out `GFX/gfx_cga.c`. Jeremy knows.
+- **Next:** still the mouse mover (Todo).
+
 ## Handover (1 Jan 2027): actors, the cursor, movers
 
 - **`actor_t` (`actor.h` / `.c`, workshop f6d0760, 1076c0f, 04b00b7):**
