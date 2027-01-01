@@ -32,8 +32,14 @@ typedef struct {
  * @warn n must be less than set->count (asserted)
  * @warn leaves cursor->cursor or ->mask NULL if a slice can't be made: check both, as actor_cursor_simple_new does,
  *  because painting doesn't
+ * @param ftable the type's function table, or NULL for a simple cursor
  */
-void actor_cursor_simple_init(actor_cursor_simple_t* cursor, const actor_cursor_set_t* set, uint16_t n);
+void actor_cursor_simple_init(
+    actor_cursor_simple_t* cursor,
+    const actor_cursor_set_t* set,
+    uint16_t n,
+    const actor_ftable_t* ftable
+);
 
 /**
  * frees the cursor's two slices, then the actor's children, as actor_deinit
@@ -52,6 +58,12 @@ actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, const 
  * @note accepts NULL
  */
 void actor_cursor_simple_free(actor_cursor_simple_t* cursor);
+
+/**
+ * the simple cursor's paint: draws its image through its mask
+ * @note for the ftable of a type that extends it, e.g. actor_cursor_stateful_t
+ */
+void actor_cursor_simple_paint(actor_t* actor);
 
 /**
  * where the cursor paints: the top left of its cell, bounds.point less the hotspot

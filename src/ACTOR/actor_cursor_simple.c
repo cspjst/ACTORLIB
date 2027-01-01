@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static void cursor_paint(actor_t* actor) {
+void actor_cursor_simple_paint(actor_t* actor) {
     actor_cursor_simple_t* cursor = (actor_cursor_simple_t*)actor;
     gfx_blit_draw_bound(
         cursor->cursor->blocks,
@@ -26,7 +26,11 @@ static void cursor_deinit(actor_component_t* c) {
     actor_cursor_simple_deinit((actor_cursor_simple_t*)c);
 }
 
-static const actor_ftable_t ACTOR_CURSOR_SIMPLE_FTABLE = { { cursor_deinit }, cursor_paint, actor_base_update };
+static const actor_ftable_t ACTOR_CURSOR_SIMPLE_FTABLE = {
+    { cursor_deinit },
+    actor_cursor_simple_paint,
+    actor_base_update
+};
 
 gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
     gfx_point_t corner;
@@ -35,9 +39,15 @@ gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
     return corner;
 }
 
-void actor_cursor_simple_init(actor_cursor_simple_t* cursor, const actor_cursor_set_t* set, uint16_t n) {
+void actor_cursor_simple_init(
+    actor_cursor_simple_t* cursor,
+    const actor_cursor_set_t* set,
+    uint16_t n,
+    const actor_ftable_t* ftable
+) {
     assert(cursor && set && n < set->count);
-    actor_init(&cursor->base, &ACTOR_CURSOR_SIMPLE_FTABLE);
+    if (!ftable) ftable = &ACTOR_CURSOR_SIMPLE_FTABLE;
+    actor_init(&cursor->base, ftable);
     cursor->base.z = ACTOR_Z_TOP;           // no parent yet, so nothing to put in order
     cursor->cursor = gfx_strip_slice(set->strip, 2 * n);
     cursor->mask = gfx_strip_slice(set->strip, 2 * n + 1);
@@ -55,7 +65,7 @@ void actor_cursor_simple_deinit(actor_cursor_simple_t* cursor) {
 actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, const actor_cursor_set_t* set, uint16_t n) {
     actor_cursor_simple_t* cursor = malloc(sizeof(*cursor));
     if (!cursor) { errno = ENOMEM; goto error; }
-    actor_cursor_simple_init(cursor, set, n);
+    actor_cursor_simple_init(cursor, set, n, NULL);
     if (!cursor->cursor || !cursor->mask) {
         actor_cursor_simple_deinit(cursor);
         free(cursor);
