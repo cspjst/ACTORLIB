@@ -32,6 +32,10 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 
 C has no classes, but here a cursor *is an* actor. How it works, explained with pets.
 
+### [Modules](docs/modules.md)
+
+What is written, and what is planned: a working document.
+
 ## Design
 
 Solid boxes are written; dashed boxes and lines are proposed, undecided or for later.
