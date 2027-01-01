@@ -20,9 +20,17 @@ static const actor_ftable_t ACTOR_FTABLE_DEFAULT = { { actor_deinit_op }, actor_
 static const gfx_rect_t NO_BOUNDS;            // all zero: Watcom has no compound literal for this union
 
 void actor_base_paint(actor_t* actor) {
+    (void)actor;
+}
+
+// the children are kept in order of z, highest first, so one pass does
+void actor_paint(actor_t* actor) {
     assert(actor);
-    dsa_dynamic_array_for_each(actor_component_t*, child, actor->base.children)
-        actor_paint((actor_t*)*child);
+    actor_component_t** child = actor->base.children.at;
+    size_t n = actor->base.children.size;
+    for (; n && ((actor_t*)*child)->z > actor->z; --n) actor_paint((actor_t*)*child++);
+    if (actor->visible) ACTOR_FTABLE(actor)->paint(actor);
+    for (; n; --n) actor_paint((actor_t*)*child++);
 }
 
 void actor_base_update(actor_t* actor, uint16_t tick) {
@@ -35,6 +43,23 @@ void actor_base_update(actor_t* actor, uint16_t tick) {
 void actor_set_mover(actor_t* actor, const actor_mover_t* mover) {
     assert(actor);
     actor->mover = mover;
+}
+
+void actor_set_parent(actor_t* actor, actor_composite_t* parent) {
+    assert(actor);
+    actor_component_set_parent((actor_component_t*)actor, parent);      // goes last, on top
+    if (!parent) return;
+    actor_component_t** at = parent->children.at;
+    size_t i = parent->children.size - 1;
+    for (; i && ((actor_t*)at[i - 1])->z < actor->z; --i) at[i] = at[i - 1];    // over it go those nearer the top
+    at[i] = (actor_component_t*)actor;
+}
+
+void actor_set_z(actor_t* actor, uint16_t z) {
+    assert(actor);
+    actor->z = z;
+    actor_component_t* parent = actor->base.base.parent;
+    if (parent) actor_set_parent(actor, (actor_composite_t*)parent);
 }
 
 void actor_move_by(actor_t* actor, int16_t dx, int16_t dy) {
@@ -55,7 +80,8 @@ void actor_init(actor_t* actor, const actor_ftable_t* ftable) {
     actor_composite_init(&actor->base, (const actor_component_ftable_t*)(ftable ? ftable : &ACTOR_FTABLE_DEFAULT));
     actor->pos.u = 0;
     actor->mover = NULL;
-    actor->z = 0;
+    actor->z = ACTOR_Z_DEFAULT;
+    actor->visible = true;
     actor->bounds = NO_BOUNDS;
 }
 
@@ -68,7 +94,7 @@ actor_t* actor_new(actor_composite_t* parent) {
     actor_t* actor = malloc(sizeof(*actor));
     if (!actor) { errno = ENOMEM; goto error; }
     actor_init(actor, NULL);
-    actor_component_set_parent((actor_component_t*)actor, parent);
+    actor_set_parent(actor, parent);
     return actor;
 
 error:

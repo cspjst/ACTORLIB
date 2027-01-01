@@ -12,7 +12,9 @@
 /**
  * a simple cursor as an actor: one image that never changes
  * + its pos, the actor's, is the hotspot: the point that selects
- * + paints its image through its mask, placed so the hotspot lands on pos
+ * + paints its image through its mask, placed so the hotspot lands on pos; it may hang off the edges of the screen
+ * + its z is ACTOR_Z_TOP, so it is over everything else its parent has
+ * + carries its children: they move with it, and go under it unless their z is ACTOR_Z_TOP too
  * + owns its two slices, made from a borrowed strip of image and mask pairs (img\CURSORS.PBM: pair n is cells 2n, 2n + 1)
  * + the hotspot is the select point's offset in the cell: the centre of a cross, the tip of a finger (img\CURSORS.POS)
  */
@@ -50,10 +52,11 @@ actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, gfx_st
 void actor_cursor_simple_free(actor_cursor_simple_t* cursor);
 
 /**
- * where the cursor paints: the top left of its cell, pos less the hotspot, packed
- * @note a save-under of the cell's width and height at this point covers all its paint touches
+ * where the cursor paints: the top left of its cell, pos less the hotspot
+ * @note a save-under of the cell's width and height at this point covers all its paint touches, but not its children's
+ * @note near the edges x or y may be negative: save with gfx_block_copy_bound and gfx_bound_hang, as the paint does
  */
-uint32_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor);
+gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor);
 
 uint32_t actor_cursor_simple_load_pbm(const char* bitmap_path, const char* hotspot_path);
 

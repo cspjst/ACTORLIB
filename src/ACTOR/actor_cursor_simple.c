@@ -13,9 +13,8 @@
 static void cursor_paint(actor_t* actor) {
     actor_cursor_simple_t* cursor = (actor_cursor_simple_t*)actor;
     if (cursor->cursor && cursor->mask)
-        gfx_blit_draw(cursor->cursor->blocks, cursor->mask->blocks, actor_cursor_simple_corner(cursor),
-                      cursor->cursor->width, cursor->cursor->height);
-    actor_base_paint(actor);                // super: any children, over the cursor
+        gfx_blit_draw_bound(cursor->cursor->blocks, cursor->mask->blocks, actor_cursor_simple_corner(cursor).u,
+                            cursor->cursor->width, cursor->cursor->height, gfx_bound_hang);
 }
 
 static void cursor_deinit(actor_component_t* c) {
@@ -24,13 +23,17 @@ static void cursor_deinit(actor_component_t* c) {
 
 static const actor_ftable_t ACTOR_CURSOR_SIMPLE_FTABLE = { { cursor_deinit }, cursor_paint, actor_base_update };
 
-uint32_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
-    return GFX_POINT(cursor->base.pos.x - cursor->hotspot.x, cursor->base.pos.y - cursor->hotspot.y);
+gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
+    gfx_point_t corner;
+    corner.x = cursor->base.pos.x - cursor->hotspot.x;
+    corner.y = cursor->base.pos.y - cursor->hotspot.y;
+    return corner;
 }
 
 void actor_cursor_simple_init(actor_cursor_simple_t* cursor, gfx_strip_t* strip, uint16_t pair, gfx_point_t hotspot) {
     assert(cursor && strip);
     actor_init(&cursor->base, &ACTOR_CURSOR_SIMPLE_FTABLE);
+    cursor->base.z = ACTOR_Z_TOP;           // no parent yet, so nothing to put in order
     cursor->cursor = gfx_strip_slice(strip, 2 * pair);
     cursor->mask = gfx_strip_slice(strip, 2 * pair + 1);
     cursor->hotspot = hotspot;
@@ -55,7 +58,7 @@ actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, gfx_st
         errno = ENOMEM;
         goto error;
     }
-    actor_component_set_parent((actor_component_t*)cursor, parent);
+    actor_set_parent(&cursor->base, parent);
     return cursor;
 
 error:

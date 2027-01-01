@@ -72,7 +72,7 @@ typedef struct {
  * a component that has children, and owns them: free it and everything below it is freed too
  * a child can be another composite, so trees go as deep as you like: a table holds piles, a pile holds cards
  * + extend this if your type holds others, or actor_component_t if it never will
- * + children are in the order they were added; for actors that is drawing order, the last on top
+ * + children are in the order they were added; actors are kept in drawing order, by z: see actor_set_parent
  */
 typedef struct {
     actor_component_t base;
