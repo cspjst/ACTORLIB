@@ -12,6 +12,7 @@
 
 #include "../include/CGA/cga_constants.h"
 #include "../include/CGA/cga_sync.h"
+#include "../include/CGA/cga_sync_vga.h"
 #include "../include/CGA/cga_types.h"
 #include "../include/CGA/cga_vram.h"
 #include "../include/CGA/HI/cga_hi_blit.h"
@@ -60,6 +61,8 @@
 #define gfx_sync                cga_sync
 #define gfx_sync_area           cga_sync_area
 #define gfx_sync_can_race       cga_sync_can_race
+#define gfx_sync_vga_init       cga_sync_vga_init
+#define gfx_sync_area_vga       cga_sync_area_vga
 
 // screen
 #define gfx_cls                 cga_hi_cls

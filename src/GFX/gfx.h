@@ -33,6 +33,8 @@
  *   gfx_sync()                              wait for the start of vertical retrace
  *   gfx_sync_area(top, bottom, cutoff)      wait until lines top .. bottom - 1 can be updated without tearing
  *   gfx_sync_can_race()                     call once after gfx_enter to choose the cutoff
+ *   bool gfx_sync_vga_init()                call once after gfx_enter: is it a VGA?
+ *   gfx_sync_area_vga(top, bottom, cutoff)  if so, use this for gfx_sync_area: a VGA's beam is quicker to the top
  *
  * screen
  *   gfx_cls()
@@ -78,6 +80,7 @@
 #endif
 #if !defined(gfx_enter) || !defined(gfx_leave) \
  || !defined(gfx_sync) || !defined(gfx_sync_area) || !defined(gfx_sync_can_race) \
+ || !defined(gfx_sync_vga_init) || !defined(gfx_sync_area_vga) \
  || !defined(gfx_cls) || !defined(gfx_fill_rows) || !defined(gfx_screen_copy) || !defined(gfx_screen_paste) \
  || !defined(gfx_block_copy) || !defined(gfx_block_paste) || !defined(gfx_block_paste_copy) \
  || !defined(gfx_blit_draw)
