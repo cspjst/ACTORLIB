@@ -19,6 +19,7 @@
 #include "../include/CGA/HI/cga_hi_bmp_pbm.h"
 #include "../include/CGA/HI/cga_hi_bmp_slice.h"
 #include "../include/CGA/HI/cga_hi_bmp_strip.h"
+#include "../include/CGA/HI/cga_hi_bound.h"
 #include "../include/CGA/HI/cga_hi_cls.h"
 #include "../include/ENV/env_video_mode.h"
 
@@ -30,6 +31,7 @@
 #define gfx_bmp_t               cga_hi_bmp_t
 #define gfx_strip_t             cga_hi_bmp_strip_t
 #define gfx_slice_t             cga_hi_bmp_slice_t
+#define gfx_bounder_t           cga_hi_bounder_t
 
 // screen
 #define GFX_SCREEN_WIDTH        (CGA_BYTES_PER_ROW * 8)
@@ -72,6 +74,13 @@
 
 // blit: the mask and image blocks must share a segment, as slices of one strip do
 #define gfx_blit_draw           cga_hi_blit_draw
+
+// drawing over the edges of the screen: give the blit and its save-under the same bounder
+#define gfx_bound_hang          cga_hi_bound_hang       // cut off at the edges
+#define gfx_bound_torus         cga_hi_bound_torus      // wrapped round to the opposite edge
+#define gfx_blit_draw_bound     cga_hi_blit_draw_bound
+#define gfx_block_copy_bound    cga_hi_block_copy_bound
+#define gfx_block_paste_bound   cga_hi_block_paste_bound
 
 // bitmaps, strips and slices
 #define gfx_bmp_load_raw        cga_hi_bmp_load_raw
