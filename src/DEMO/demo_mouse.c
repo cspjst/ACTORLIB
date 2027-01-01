@@ -27,17 +27,21 @@
 #define RELEASED    2                   // and where it comes up
 #define KEYS_DX     4                   // pixels a frame while an arrow is held
 #define KEYS_DY     2                   // half as many, as they are about twice as tall
-#define RACE        0                   // one small cursor is done before the beam leaves the retrace: always race it
+// higher up than this, let the beam go past before drawing, as it would catch the hand half drawn. On Jeremy's XT with a
+// VGA card the hand sank in the top fifth, lines 0 to 40, so it takes about 3.7 ms to redraw; this allows 5
+#define CUTOFF_CGA  40                  // a CGA's beam takes 2.4 ms to reach the top line
+#define CUTOFF_VGA  60                  // and a VGA's 1.2 ms
 
 // wait until the rows of a cell at a and at b can be changed without the beam catching it
-static void sync(gfx_point_t a, gfx_point_t b, uint16_t cutoff) {
+static void sync(gfx_point_t a, gfx_point_t b, uint16_t cutoff, bool is_vga) {
     int16_t ya = (int16_t)a.y;
     int16_t yb = (int16_t)b.y;
     int16_t top = ya < yb ? ya : yb;
     int16_t bottom = (ya < yb ? yb : ya) + CELL_HEIGHT;
     if (top < 0) top = 0;
     if (bottom > (int16_t)GFX_SCREEN_HEIGHT) bottom = GFX_SCREEN_HEIGHT;
-    gfx_sync_area(top, bottom, cutoff);
+    if (is_vga) gfx_sync_area_vga(top, bottom, cutoff);
+    else gfx_sync_area(top, bottom, cutoff);
 }
 
 // ---- the stage's event handler: a press or a release is stamped on the background ----
@@ -83,6 +87,7 @@ void demo_mouse() {
     gfx_mode_t old_mode;
     bios_ticks_since_midnight_t t0, t1;
     uint16_t buttons, cutoff;
+    bool is_vga;
     uint16_t tick = 0;
     gfx_point_t at, next;
     uint32_t frames = 0;
@@ -114,7 +119,8 @@ void demo_mouse() {
     bios_wait_for_keystroke_and_read(&key);
     old_mode = gfx_enter();
     if (has_mouse) mouse_reset_get_installed_flag(&buttons);    // again, so the driver knows the mode: x 0..639, y 0..199
-    cutoff = gfx_sync_can_race() ? RACE : GFX_SYNC_CHASE;
+    is_vga = gfx_sync_vga_init();
+    cutoff = is_vga ? CUTOFF_VGA : gfx_sync_can_race() ? CUTOFF_CGA : GFX_SYNC_CHASE;
     gfx_fill_rows(0x5555, 0xAAAA);
     actor_update(stage, tick);
     at = actor_cursor_simple_corner(cursor);
@@ -139,7 +145,7 @@ void demo_mouse() {
         actor_event_key_send(&space, stage, &cursor->base);
         actor_update(stage, ++tick);
         next = actor_cursor_simple_corner(cursor);
-        sync(at, next, cutoff);
+        sync(at, next, cutoff, is_vga);
         gfx_block_paste_bound(under, at.u, CELL_WIDTH, CELL_HEIGHT, gfx_bound_hang);
         paint_stamps(&stamper);
         gfx_block_copy_bound(under, next.u, CELL_WIDTH, CELL_HEIGHT, gfx_bound_hang);
