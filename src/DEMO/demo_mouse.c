@@ -39,6 +39,8 @@ void demo_mouse() {
     actor_mover_keyboard_t keyboard;
     actor_constrainer_stop_t screen;
     bios_key_t key;
+    bios_key_status_t typed;
+    uint8_t scan = 0;                               // the last key typed
     actor_cursor_set_t* cursors;
     actor_t* stage;
     actor_cursor_simple_t* cursor;
@@ -75,11 +77,14 @@ void demo_mouse() {
     gfx_block_copy_bound(under, at.u, CELL_WIDTH, CELL_HEIGHT, gfx_bound_hang);
     bios_keyboard_handler_install();
     bios_read_system_clock(&t0);
-    while (!bios_is_key_pressed(SCAN_ESC)) {
-        bios_keyboard_next_frame();
-        bios_keyboard_flush();
-        if (bios_is_key_pressed(SCAN_K)) actor_set_mover(&cursor->base, &keyboard.base);
-        if (has_mouse && bios_is_key_pressed(SCAN_M)) {
+    while (scan != SCAN_ESC) {
+        scan = 0;
+        for (bios_get_keystroke_status(&typed); typed.pressed; bios_get_keystroke_status(&typed)) {
+            bios_wait_for_keystroke_and_read(&key);     // it won't wait, as there is one
+            scan = key.parts.scan;
+        }
+        if (scan == SCAN_K) actor_set_mover(&cursor->base, &keyboard.base);
+        if (has_mouse && scan == SCAN_M) {
             mouse_set_cursor_position(cursor->base.pos.x, cursor->base.pos.y);      // or the hand would jump
             actor_set_mover(&cursor->base, &mouse.base);
         }
@@ -94,7 +99,6 @@ void demo_mouse() {
     }
     bios_read_system_clock(&t1);
     bios_keyboard_handler_remove();
-    bios_keyboard_flush();                          // the ESC
     gfx_leave(old_mode);
     if (t1 > t0) printf("%lu frames, %lu a second\n", frames, frames * 182UL / ((t1 - t0) * 10UL));
     actor_free(stage);
