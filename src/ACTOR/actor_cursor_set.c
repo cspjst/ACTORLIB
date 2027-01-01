@@ -33,11 +33,16 @@ static gfx_strip_t* load_strip(const char* path, uint16_t cell_height) {
 actor_cursor_set_t* actor_cursor_set_load_pbm(const char* pbm_path, const char* pos_path, uint16_t cell_height) {
     actor_cursor_set_t* set = NULL;
     FILE* f = NULL;
-    int ok;
+    int ok, err;
 
     if (!pbm_path || !pos_path || !cell_height) { errno = EINVAL; goto error; }
     f = fopen(pos_path, "r");                   // first, as it is quick to fail: the art takes a while on an XT
-    if (!f) goto error;
+    if (!f) {
+        err = errno;                            // printing may change it
+        fprintf(stderr, "file \"%s\" cannot be opened\n", pos_path);
+        errno = err;
+        goto error;
+    }
     set = calloc(1, sizeof(*set));
     if (!set) { errno = ENOMEM; goto error; }
     set->strip = load_strip(pbm_path, cell_height);
