@@ -17,7 +17,7 @@ static void actor_deinit_op(actor_component_t* c) {
 }
 
 static const actor_ftable_t ACTOR_FTABLE_DEFAULT = { { actor_deinit_op }, actor_base_paint, actor_base_update };
-static const gfx_rect_t NO_BOUNDS;            // all zero: Watcom has no compound literal for this union
+static const gfx_rect_t NO_BOUNDS;            // all zero, size and pos: Watcom has no compound literal for this union
 
 void actor_base_paint(actor_t* actor) {
     (void)actor;
@@ -43,6 +43,21 @@ void actor_base_update(actor_t* actor, uint16_t tick) {
 void actor_set_mover(actor_t* actor, const actor_mover_t* mover) {
     assert(actor);
     actor->mover = mover;
+}
+
+// once an actor takes the event nothing here looks at the tree again, as its handler may have changed it
+bool actor_send_event(actor_t* actor, const actor_event_t* event) {
+    assert(actor && event);
+    const actor_event_handler_t* handler = actor->event_handler;
+    if (handler && actor->visible && handler->handle(handler, actor, event)) return true;
+    for (size_t n = actor->base.children.size; n; --n)      // the last is on top
+        if (actor_send_event((actor_t*)actor->base.children.at[n - 1], event)) return true;
+    return false;
+}
+
+void actor_set_event_handler(actor_t* actor, const actor_event_handler_t* handler) {
+    assert(actor);
+    actor->event_handler = handler;
 }
 
 void actor_set_parent(actor_t* actor, actor_composite_t* parent) {
@@ -78,8 +93,8 @@ void actor_move_to(actor_t* actor, int16_t x, int16_t y) {
 void actor_init(actor_t* actor, const actor_ftable_t* ftable) {
     assert(actor);
     actor_composite_init(&actor->base, (const actor_component_ftable_t*)(ftable ? ftable : &ACTOR_FTABLE_DEFAULT));
-    actor->pos.u = 0;
     actor->mover = NULL;
+    actor->event_handler = NULL;
     actor->z = ACTOR_Z_DEFAULT;
     actor->visible = true;
     actor->bounds = NO_BOUNDS;

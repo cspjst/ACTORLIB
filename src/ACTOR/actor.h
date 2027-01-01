@@ -4,7 +4,8 @@
  *
  * actors: the things on the stage, such as a card, a pile of cards or a cursor
  * an actor has a place on the screen, can hold other actors, and is painted and updated once a frame
- * + actor_t is the actor, actor_ftable_t the functions a type can replace, actor_mover_t a way of moving
+ * + actor_t is the actor, actor_ftable_t the functions a type can replace, actor_mover_t a way of moving,
+ *   actor_event_handler_t a way of answering events, such as a click
  * + the actors form a tree (actor_composite.h): a parent owns its children, and moving, painting, updating or freeing
  *   it does the same to them
  * + painting goes by z, from ACTOR_Z_BOTTOM up to ACTOR_Z_TOP, 0: a parent is painted among its own children, over those
@@ -30,6 +31,7 @@
 #include <stdint.h>
 
 #include "actor_composite.h"
+#include "actor_event.h"
 #include "../GFX/gfx.h"
 
 // z, the layer: a lower z is nearer the top
@@ -72,23 +74,50 @@ struct actor_mover_t {
 };
 
 /**
+ * an event handler: what an actor does when something happens, kept apart from what it is, as a mover is
+ * actor_send_event calls handle to offer the actor an event
+ * + return true if the event was this actor's: it goes no further
+ * + return false if it wasn't, and the actor's children are offered it. Also return false to hear an event and still
+ *   let the others hear it
+ * + the actor decides what is its own, e.g. a press is if it is inside the actor's bounds
+ * + to make one, extend this with its settings, base first, if it has any, and point handle at your function. Set it
+ *   with actor_set_event_handler
+ * + one handler can serve many actors, so it is const: keep anything about one actor in the actor
+ * + if you return true you may first free actors, or change their parent or z, this one's included
+ * @warn if you return false leave the tree as it is, as its children are still being walked
+ * @warn borrowed, not owned: keep the handler for as long as any actor uses it
+ */
+typedef struct actor_event_handler_t actor_event_handler_t;
+struct actor_event_handler_t {
+    bool (*handle)(const actor_event_handler_t* handler, actor_t* actor, const actor_event_t* event);
+};
+
+/**
  * one thing on the stage: where it is, and how it moves. What it looks like is up to its type
  * the base of every type you can see. A plain one draws nothing itself, but is useful as a group: give it children,
  * then move, paint or free them all at once
  * + to make a type of your own, put actor_t first in yours and name it base, then add what it needs, e.g. its art
  * + pos is a place on the screen, not an offset from the parent
  * + to move an actor use actor_move_by or _to: writing pos moves the actor but leaves its children behind
- * + moving an actor does not move its bounds
+ * + bounds is the actor's rectangle on the screen, and pos is its top left corner, so the two always move together. Set
+ *   size to that of the picture; it is 0 by 0 until you do, and then nothing is ever on it
+ * @note a cursor's pos is its hotspot, not the corner of its picture, so its bounds do not fit round the picture
  * + z puts an actor in order with its parent and its siblings only, not with the whole stage. Change it with
  *   actor_set_z: writing z once the actor has a parent leaves it in the wrong place
  */
 struct actor_t {
     actor_composite_t base;     // an actor can hold actors: a pile holds its cards
-    gfx_point_t pos;            // screen pixels
+    union {
+        gfx_rect_t bounds;      // the whole rectangle, screen pixels
+        struct {                // or its parts
+            gfx_dim_t   size;   // yours to write
+            gfx_point_t pos;    // the top left corner
+        };
+    };
     uint16_t    z;              // the layer: ACTOR_Z_TOP, 0, to ACTOR_Z_BOTTOM; read it, set it with actor_set_z
     bool        visible;        // false: not painted, but its children still are; yours to write
-    gfx_rect_t  bounds;         // not used yet: meant for hit testing
     const actor_mover_t* mover; // borrowed, maybe shared; NULL for none
+    const actor_event_handler_t* event_handler; // borrowed, maybe shared; NULL for none
 };
 
 // actor a's function table: the component keeps the pointer, and every actor's points at an actor_ftable_t
@@ -131,6 +160,24 @@ void actor_base_update(actor_t* actor, uint16_t tick);
 void actor_set_mover(actor_t* actor, const actor_mover_t* mover);
 
 /**
+ * offer event to actor, and then to everything below it, until one of them takes it
+ * 1. actor itself: if its handler returns true, that is the end of it
+ * 2. its children, each in the same way, the top one first, as that is the one you see
+ * + an actor with no handler is passed by, so the cursor never takes its own clicks
+ * + so is one that isn't visible. Its children are still offered the event, just as they are still painted
+ * @return true if an actor took it
+ * @note send it to the root, as often as things happen: nothing is done on behalf of events in between
+ * @warn not from inside an update or a paint: they are walking the list of children, and a handler may change it
+ */
+bool actor_send_event(actor_t* actor, const actor_event_t* event);
+
+/**
+ * set the handler that is offered actor's events; NULL for none
+ * @note the handler is borrowed: keep it while any actor uses it
+ */
+void actor_set_event_handler(actor_t* actor, const actor_event_handler_t* handler);
+
+/**
  * make parent own actor, as actor_component_set_parent does, and put actor in its layer: over the children with the
  * same z. Use this one for actors, as the other puts actor last whatever its z
  * NULL parent leaves actor unowned: you free it
@@ -155,7 +202,8 @@ void actor_move_by(actor_t* actor, int16_t dx, int16_t dy);
 void actor_move_to(actor_t* actor, int16_t x, int16_t y);
 
 /**
- * set up an actor at 0, 0, visible, with no parent, children or mover, ACTOR_Z_DEFAULT and empty bounds
+ * set up an actor at 0, 0, visible, 0 by 0 in size, in layer ACTOR_Z_DEFAULT, with no parent, children, mover or event
+ * handler
  * @param ftable the type's function table, or NULL for a plain actor
  * @note for a type's own _init to call first; for a plain actor use actor_new
  */
