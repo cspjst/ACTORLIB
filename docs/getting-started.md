@@ -45,34 +45,29 @@ It has five steps.
 
 ```c
 // 1. the art
-bmp = gfx_bmp_load_pbm("..\\img\\CURSORS.PBM", 1);
-if (!bmp) return;
-if (!gfx_bmp_optimise(bmp)) { gfx_bmp_free(bmp); return; }
-strip = gfx_strip_new(bmp, CELL_HEIGHT);
-if (!strip) { gfx_bmp_free(bmp); return; }
+cursors = actor_cursor_set_load_pbm("..\\img\\CURSORS.PBM", "..\\img\\CURSORS.POS", CELL_HEIGHT);
+if (!cursors) return;
 ```
 
-- The art is a PBM file (binary, `P4`). `CURSORS.PBM` is a strip of cells, one above the other, 16 x 8 pixels each: a cursor's image, then its mask, then the next cursor's image, and so on.
-- `gfx_bmp_optimise` gets it ready for fast drawing. It turns PBM's black-is-1 into CGA's white-is-1, and makes seven more copies, each shifted one more pixel to the right. Drawing at any x then only has to pick a copy.
+- A cursor set is two files. The art is a PBM file (binary, `P4`). `CURSORS.PBM` is a strip of cells, one above the other, 16 x 8 pixels each: a cursor's image, then its mask, then the next cursor's image, and so on.
+- `CURSORS.POS` is a text file with each cursor's hotspot, one to a line. The hotspot is the point in the cell that does the selecting, such as the tip of a finger.
+- Loading also gets the art ready for fast drawing. It turns PBM's black-is-1 into CGA's white-is-1, and makes seven more copies, each shifted one more pixel to the right. Drawing at any x then only has to pick a copy.
 - That is why the cells are 16 wide for an 8 pixel cursor: the spare 8 pixels give it room to shift.
-- The strip takes over the bitmap, so freeing the strip frees both.
+- If the two files don't match, say five cursors but four hotspots, loading fails and tells you.
 
 ### 2. Make the actors
 
 ```c
 // 2. the actors
 stage = actor_new(NULL);
-if (!stage) { gfx_strip_free(strip); return; }
-hotspot.x = 3;
-hotspot.y = 1;
-cursor = actor_cursor_simple_new((actor_composite_t*)stage, strip, 0, hotspot);
-if (!cursor) { actor_free(stage); gfx_strip_free(strip); return; }
+if (!stage) { actor_cursor_set_free(cursors); return; }
+cursor = actor_cursor_simple_new((actor_composite_t*)stage, cursors, 0);
+if (!cursor) { actor_free(stage); actor_cursor_set_free(cursors); return; }
 ```
 
 - `stage` is a plain actor. It draws nothing itself; it is there to hold others.
 - `cursor` is given `stage` as its parent. **A parent owns its children**, so freeing the stage frees the cursor too.
-- The `0` picks the first image and mask in the strip.
-- The hotspot is the point in the cell that does the selecting. Move the cursor to 100, 50 and its hotspot lands there.
+- The `0` picks the first cursor in the set, with its image, mask and hotspot. Move the cursor to 100, 50 and its hotspot lands there.
 
 ### 3. Make it move
 
@@ -126,14 +121,14 @@ Two things to remember:
 ```c
 // 5. tidy up
 actor_free(stage);
-gfx_strip_free(strip);
+actor_cursor_set_free(cursors);
 ```
 
-Free the actors before the strip, because the cursor is still using the strip's art.
+Free the actors before the set, because the cursor is still using the set's art.
 
 ## Things to try
 
-- Change the `0` in `actor_cursor_simple_new` to 1, 2, 3 or 4 for the other cursors. Their hotspots are in `img/CURSORS.POS`, one to a line.
+- Change the `0` in `actor_cursor_simple_new` to 1, 2, 3 or 4 for the other cursors.
 - Add a second cursor to the same stage. The orbit spaces its children evenly, so the two sit opposite each other. It needs its own `under` and `at`.
 - Move the stage a little each frame with `actor_move_by`, and the circle goes with it.
 

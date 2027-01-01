@@ -15,9 +15,7 @@
 
 #define CELL_WIDTH  16
 #define CELL_HEIGHT 8
-#define HAND        0                   // the hand's pair in the strip
-#define HAND_X      3                   // its hotspot, the fingertip, as in CURSORS.POS
-#define HAND_Y      1
+#define HAND        0                   // the hand is the first cursor in the set
 #define RACE        0                   // one small cursor is done before the beam leaves the retrace: always race it
 
 // wait until the rows of a cell at a and at b can be changed without the beam catching it
@@ -34,9 +32,7 @@ static void sync(gfx_point_t a, gfx_point_t b, uint16_t cutoff) {
 void demo_mouse() {
     char under[GFX_BLOCK_BYTES(CELL_WIDTH, CELL_HEIGHT)];
     actor_mover_mouse_t mouse;
-    gfx_point_t hotspot;
-    gfx_bmp_t* bmp;
-    gfx_strip_t* strip;
+    actor_cursor_set_t* cursors;
     actor_t* stage;
     actor_cursor_simple_t* cursor;
     gfx_mode_t old_mode;
@@ -47,17 +43,12 @@ void demo_mouse() {
     uint32_t frames = 0;
 
     if (!mouse_reset_get_installed_flag(&buttons)) { printf("no mouse driver: load one, e.g. MOUSE.COM\n"); return; }
-    bmp = gfx_bmp_load_pbm("..\\img\\CURSORS.PBM", 1);
-    if (!bmp) return;
-    if (!gfx_bmp_optimise(bmp)) { gfx_bmp_free(bmp); return; }
-    strip = gfx_strip_new(bmp, CELL_HEIGHT);
-    if (!strip) { gfx_bmp_free(bmp); return; }
+    cursors = actor_cursor_set_load_pbm("..\\img\\CURSORS.PBM", "..\\img\\CURSORS.POS", CELL_HEIGHT);
+    if (!cursors) return;
     stage = actor_new(NULL);
-    if (!stage) { gfx_strip_free(strip); return; }
-    hotspot.x = HAND_X;
-    hotspot.y = HAND_Y;
-    cursor = actor_cursor_simple_new((actor_composite_t*)stage, strip, HAND, hotspot);
-    if (!cursor) { actor_free(stage); gfx_strip_free(strip); return; }
+    if (!stage) { actor_cursor_set_free(cursors); return; }
+    cursor = actor_cursor_simple_new((actor_composite_t*)stage, cursors, HAND);
+    if (!cursor) { actor_free(stage); actor_cursor_set_free(cursors); return; }
     actor_mover_mouse_init(&mouse, NULL);           // the driver keeps to the screen: no constrainer needed
     actor_set_mover(&cursor->base, &mouse.base);
 
@@ -86,5 +77,5 @@ void demo_mouse() {
     gfx_leave(old_mode);
     if (t1 > t0) printf("%lu frames, %lu a second\n", frames, frames * 182UL / ((t1 - t0) * 10UL));
     actor_free(stage);
-    gfx_strip_free(strip);
+    actor_cursor_set_free(cursors);
 }

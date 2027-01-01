@@ -63,6 +63,13 @@ Without the mask, the hand would arrive in a solid 8 x 8 box.
 
 A cursor covers dozens of pixels, but you can only point at one. For a hand it is the tip of the finger, and for a cross it is the centre. It is given as how far across and down it is from the top left of the picture: 3 and 1 for the hand.
 
+The pictures and the hotspots are in two files, and a **cursor set** loads them together, so a cursor always gets the right hotspot:
+
+```c
+cursors = actor_cursor_set_load_pbm("..\\img\\CURSORS.PBM", "..\\img\\CURSORS.POS", CELL_HEIGHT);
+cursor = actor_cursor_simple_new((actor_composite_t*)stage, cursors, 0);    // the first one, the hand
+```
+
 ACTORLIB's trick is that **the cursor's position is its hotspot**. Put the cursor at 100, 50 and the fingertip is at 100, 50. The picture is drawn up and to the left to make that true:
 
 ```c

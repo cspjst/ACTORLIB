@@ -59,21 +59,6 @@ static void draw_pairs(const gfx_strip_t* strip) {
     }
 }
 
-// each cursor's hotspot from CURSORS.POS; 0, 0 for any the file doesn't give
-static void load_hotspots(gfx_point_t* hotspots) {
-    FILE* f = fopen(DEMO_HOTSPOTS, "r");
-    int dx, dy;
-    for (uint16_t i = 0; i < DEMO_PAIRS; ++i) {
-        hotspots[i].x = hotspots[i].y = 0;
-        if (f && fscanf(f, "%d %d", &dx, &dy) == 2) {
-            hotspots[i].x = (uint16_t)dx;
-            hotspots[i].y = (uint16_t)dy;
-        }
-    }
-    if (f) fclose(f);
-    else printf("can't open %s: hotspots 0, 0\n", DEMO_HOTSPOTS);
-}
-
 // a move handler of the demo's own: sways the actor it is set on left and right of centre x, sinusoidally,
 // so its children, and theirs, go with it
 typedef struct {
@@ -146,41 +131,33 @@ static void orbit(actor_t* stage, actor_cursor_simple_t** cursors, uint16_t cuto
 
 void demo_cursors() {
     gfx_mode_t old;
-    gfx_strip_t* strip;
-    gfx_bmp_t* bmp;
+    actor_cursor_set_t* set;
     actor_t* stage;
     actor_cursor_simple_t* cursors[DEMO_PAIRS];
     actor_t* ring;
     actor_orbit_t orbit_mover;
     sway_t sway_mover = { { sway_move }, GFX_SCREEN_WIDTH / 2, DEMO_SWAY, 1 };
-    gfx_point_t hotspots[DEMO_PAIRS];
     uint16_t cutoff;
     uint32_t frames = 0;
     bios_ticks_since_midnight_t t0, t1;
 
     printf("preparing assets, wait...\n");
-    printf("  loading %s\n", DEMO_CURSOR_ART);
-    bmp = gfx_bmp_load_pbm(DEMO_CURSOR_ART, 1);
-    if (!bmp) { printf("can't load %s\n", DEMO_CURSOR_ART); return; }
-    printf("  optimising: inverting, and making the 7 shifted copies\n");
-    if (!gfx_bmp_optimise(bmp)) { printf("can't optimise it\n"); gfx_bmp_free(bmp); return; }   // images white, masks black
-    printf("  cutting it into %u x %u cells\n", bmp->width, DEMO_CELL_HEIGHT);
-    strip = gfx_strip_new(bmp, DEMO_CELL_HEIGHT);
-    if (!strip) { printf("can't cut it\n"); gfx_bmp_free(bmp); return; }
-    printf("  reading the hotspots from %s\n", DEMO_HOTSPOTS);
-    load_hotspots(hotspots);
+    printf("  loading %s and %s, and making the 7 shifted copies\n", DEMO_CURSOR_ART, DEMO_HOTSPOTS);
+    set = actor_cursor_set_load_pbm(DEMO_CURSOR_ART, DEMO_HOTSPOTS, DEMO_CELL_HEIGHT);
+    if (!set) return;
+    if (set->count < DEMO_PAIRS) { printf("only %u cursors\n", set->count); actor_cursor_set_free(set); return; }
     printf("  casting: a stage that sways, a ring that orbits, and %u cursors\n", DEMO_PAIRS);
     stage = actor_new(NULL);                                // a plain actor: it paints only its children
-    if (!stage) { gfx_strip_free(strip); return; }
+    if (!stage) { actor_cursor_set_free(set); return; }
     ring = actor_new((actor_composite_t*)stage);            // the cursors turn round it
-    if (!ring) { actor_free(stage); gfx_strip_free(strip); return; }
+    if (!ring) { actor_free(stage); actor_cursor_set_free(set); return; }
     actor_move_to(stage, GFX_SCREEN_WIDTH / 2, GFX_SCREEN_HEIGHT / 2);    // the ring with it: the orbit's centre
     actor_orbit_init(&orbit_mover, DEMO_R, 2);              // a turn in 128 frames
     actor_set_mover(ring, &orbit_mover.base);
     actor_set_mover(stage, &sway_mover.base);               // a swing either way in 256 frames
     for (uint16_t i = 0; i < DEMO_PAIRS; ++i) {
-        cursors[i] = actor_cursor_simple_new((actor_composite_t*)ring, strip, i, hotspots[i]);
-        if (!cursors[i]) { actor_free(stage); gfx_strip_free(strip); return; }
+        cursors[i] = actor_cursor_simple_new((actor_composite_t*)ring, set, i);
+        if (!cursors[i]) { actor_free(stage); actor_cursor_set_free(set); return; }
     }
     printf("  timing %lu cursor moves, a while on an XT...\n", (uint32_t)DEMO_BENCH_TURNS * 256 * DEMO_PAIRS);
     bench(stage, cursors);
@@ -189,7 +166,7 @@ void demo_cursors() {
     getchar();
     old = gfx_enter();
     cutoff = gfx_sync_can_race() ? DEMO_SYNC_RACE : GFX_SYNC_CHASE; // once, after the mode change: race or chase
-    draw_pairs(strip);
+    draw_pairs(set->strip);
     getchar();
     bios_read_system_clock(&t0);
     orbit(stage, cursors, cutoff, &frames);         // the time includes the pause after the first ENTER
@@ -197,5 +174,5 @@ void demo_cursors() {
     gfx_leave(old);
     if (t1 > t0) printf("orbit: %lu frames in %lu ticks, %lu frames a second\n", frames, t1 - t0, frames * 182UL / ((t1 - t0) * 10UL));
     actor_free(stage);                              // the cursors and their slices too
-    gfx_strip_free(strip);                          // frees bmp too
+    actor_cursor_set_free(set);
 }

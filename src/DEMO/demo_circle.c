@@ -33,8 +33,13 @@ static void draw_circle(const gfx_strip_t* strip, gfx_slice_t* mask) {
         if (!card) return;
         int16_t x = GFX_SCREEN_WIDTH / 2  + fxp_part_whole(fxp_mul(r, fxp_cos(a)));
         int16_t y = GFX_SCREEN_HEIGHT / 2 + fxp_part_whole(fxp_mul(r, fxp_sin(a)));
-        gfx_blit_draw(card->blocks, mask->blocks,
-                      GFX_POINT(x - card->width / 2, y - card->height / 2), card->width, card->height);
+        gfx_blit_draw(
+            card->blocks,
+            mask->blocks,
+            GFX_POINT(x - card->width / 2, y - card->height / 2),   // centred on x, y
+            card->width,
+            card->height
+        );
         gfx_slice_free(card);
     }
 }

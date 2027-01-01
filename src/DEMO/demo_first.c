@@ -15,31 +15,24 @@
 #define CELL_HEIGHT 8
 
 void demo_first() {
-    gfx_bmp_t* bmp;
-    gfx_strip_t* strip;
+    actor_cursor_set_t* cursors;
     actor_t* stage;
     actor_cursor_simple_t* cursor;
     actor_orbit_t orbit;
-    gfx_point_t hotspot;
     gfx_mode_t old_mode;
     char under[GFX_BLOCK_BYTES(CELL_WIDTH, CELL_HEIGHT)];
     gfx_point_t at;
     uint16_t tick = 0;
 
     // 1. the art
-    bmp = gfx_bmp_load_pbm("..\\img\\CURSORS.PBM", 1);
-    if (!bmp) return;
-    if (!gfx_bmp_optimise(bmp)) { gfx_bmp_free(bmp); return; }
-    strip = gfx_strip_new(bmp, CELL_HEIGHT);
-    if (!strip) { gfx_bmp_free(bmp); return; }
+    cursors = actor_cursor_set_load_pbm("..\\img\\CURSORS.PBM", "..\\img\\CURSORS.POS", CELL_HEIGHT);
+    if (!cursors) return;
 
     // 2. the actors
     stage = actor_new(NULL);
-    if (!stage) { gfx_strip_free(strip); return; }
-    hotspot.x = 3;
-    hotspot.y = 1;
-    cursor = actor_cursor_simple_new((actor_composite_t*)stage, strip, 0, hotspot);
-    if (!cursor) { actor_free(stage); gfx_strip_free(strip); return; }
+    if (!stage) { actor_cursor_set_free(cursors); return; }
+    cursor = actor_cursor_simple_new((actor_composite_t*)stage, cursors, 0);
+    if (!cursor) { actor_free(stage); actor_cursor_set_free(cursors); return; }
 
     // 3. the movement
     actor_move_to(stage, GFX_SCREEN_WIDTH / 2, GFX_SCREEN_HEIGHT / 2);
@@ -65,5 +58,5 @@ void demo_first() {
 
     // 5. tidy up
     actor_free(stage);
-    gfx_strip_free(strip);
+    actor_cursor_set_free(cursors);
 }

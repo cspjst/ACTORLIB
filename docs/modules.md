@@ -15,6 +15,7 @@
 | &nbsp;&nbsp;- bounce | Planned | turns back at the edges |
 | &nbsp;&nbsp;- step | Planned | keeps to every second pixel, say, for dragging cards |
 | &nbsp;&nbsp;- wrap | Planned | off one side and on at the other |
+| [`actor_cursor_set_t`](../src/ACTOR/actor_cursor_set.h) | **Written** | the art for cursors: images, masks and hotspots, loaded together |
 | [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | **Written** | a cursor with one masked image and its hotspot |
 | [`actor_mover_t`](../src/ACTOR/actor.h) | **Written** | interface: how an actor moves |
 | &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
