@@ -11,9 +11,9 @@ Everything is committed and nothing is half written. Next is dragging and droppi
 - dirty rectangles wait: the demo does its two save-unders, card and hand, by itself.
 
 The order, each in a small form (Claude's sketches; Jeremy hasn't yet said to write them, so ask):
-1. **`image_manager_t`** (https://trello.com/c/peb6S7GA). `look_t` is an image and its mask; `image_manager_new(capacity)`, `image_manager_load(manager, path, cell_height)`, `image_set_look(set, cell, mask)`, `image_manager_free`. The same file or picture gives back the same pointer. Nothing is dropped from the cache: free it after the actors. Leave the cursor set alone for now.
+1. **`image_manager_t`** (https://trello.com/c/peb6S7GA). `costume_t` is an image and its mask, lent to an actor to wear (Jeremy chose the name, 1 Jan; it was `look_t`, and still is in the planning notes of 21 Dec below); `image_manager_new(capacity)`, `image_manager_load(manager, path, cell_height)`, `image_set_costume(set, cell, mask)`, `image_manager_free`. The same file or picture gives back the same pointer. Nothing is dropped from the cache: free it after the actors. Leave the cursor set alone for now.
 2. **`actor_draggable_t`**: `actor_t base`, the cursor that carries it (borrowed), and home: the parent and place it was picked up from. Like `actor_cursor_stateful_t` it has its own event handler, set by its init. A press inside its bounds: remember home, become the cursor's child, return true. A release while held: go back to a parent, return true. The cursor is asked first and passes events to its children, so a held card always hears the release.
-3. **`card_t`**: `actor_draggable_t base`, `const look_t*` face and back, `is_face_up`. It only paints.
+3. **`card_t`**: `actor_draggable_t base`, `const costume_t*` face and back, `is_face_up`. It only paints.
 4. **The demo:** put back what was under the hand, then under the card; save and paint the card; save and paint the hand.
 
 Watch for:
