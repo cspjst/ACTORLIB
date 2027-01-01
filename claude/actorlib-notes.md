@@ -31,7 +31,7 @@ Watch for:
 - `ORBIT`: 81,920 positions in 3,069 ticks, 2,057.6 us each; 538 frames in 452 ticks, 21 a second, the pause before leaving included. So moving five cursors takes 10.3 ms of a 14.3 ms refresh. Probably 3 refreshes a frame (23); under 28.6 ms in all it would jump to 35. Worth finding out where 2 ms a position goes, and where HAND's 3.7 ms goes, before dragging cards.
 - `CIRCLE`: 58 cards placed and drawn in 6 ticks, 330 ms: about 5.7 ms a card, give or take 1, as a tick is 55 ms.
 
-**The cure (Claude, at Jeremy's request):** `demo_mouse` chases the beam near the top, above line 40 on a CGA and 60 on a VGA. CGALIB 0.4.0 has `cga_sync_vga_init` and `cga_sync_area_vga`, which wait by the timer chip, as a VGA's lines are too quick for an XT to count. Checked in DOSBox-X only. To try: the new `HAND`, on the VGA and then a CGA card. Claude expects the old `HAND` to sink on a CGA too, in about the top tenth. `ORBIT` doesn't use the VGA wait.
+**The cure (Claude, at Jeremy's request):** `demo_mouse` chases the beam near the top, above line 40 on a CGA and 60 on a VGA. CGALIB 0.4.0 has `cga_sync_vga_init` and `cga_sync_area_vga`, which wait by the timer chip, as a VGA's lines are too quick for an XT to count. **It works on the XT with the VGA card (Jeremy, 1 Jan): "no more submarines".** Its frame rate there is not reported yet. To try: the new `HAND` on a CGA card. Claude expects the old `HAND` to sink on a CGA too, in about the top tenth. `ORBIT` doesn't use the VGA wait.
 
 In tests, DOSBox-X's `autotype` now and then loses a key, in a program with none of our code too: repeat a run that sticks before blaming the program.
 
