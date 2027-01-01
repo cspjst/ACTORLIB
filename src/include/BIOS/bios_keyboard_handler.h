@@ -2,7 +2,7 @@
  *  @author      Jeremy Simon Thornton
  *  @copyright   2027 Jeremy Simon Thornton
  *
- * a keyboard interrupt handler (INT 9): which keys are down now, and which have just gone down
+ * a keyboard interrupt handler (INT 9): which keys are held down now
  * INT 16h only reports what was typed: one press, a pause, then repeats, and nothing when a key is let go
  * + each key is passed on to the BIOS too, so bios_keyboard_services.h works as before
  * + any number of keys can be down at once, as far as the keyboard itself allows
@@ -11,10 +11,8 @@
  *
  *  bios_keyboard_handler_install();
  *  while (playing) {
- *      bios_keyboard_next_frame();
- *      if (bios_is_key_down(SCAN_LEFT)) x -= 2;            // for as long as it is held
- *      if (bios_is_key_pressed(SCAN_SPACE)) fire();        // once for each press
- *      bios_keyboard_flush();                              // unless you read what is typed
+ *      if (bios_is_key_down(SCAN_LEFT)) x -= 2;        // for as long as it is held
+ *      bios_keyboard_flush();                          // unless you read what is typed
  *  }
  *  bios_keyboard_handler_remove();
  *
@@ -43,22 +41,9 @@ void bios_keyboard_handler_install();
 bool bios_keyboard_handler_remove();
 
 /**
- * start a new frame: bios_is_key_pressed now tells of the keys pressed during the last one
- * @note call it once a frame, before asking about any keys
- */
-void bios_keyboard_next_frame();
-
-/**
  * is key held down now? For movement
  */
 bool bios_is_key_down(bios_keyboard_scan_code_t key);
-
-/**
- * did key go down during the last frame? For firing or picking up: true for one frame, however long it is held
- * + a tap too quick to be seen by bios_is_key_down still counts
- * + asking doesn't use it up: everyone who asks in the same frame gets the same answer
- */
-bool bios_is_key_pressed(bios_keyboard_scan_code_t key);
 
 /**
  * throw away whatever has been typed but not read

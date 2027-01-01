@@ -17,7 +17,7 @@ static void keyboard_move(const actor_mover_t* mover, actor_t* actor, uint16_t t
     if (bios_is_key_down(keyboard->up)) pos.y -= keyboard->dy;
     if (bios_is_key_down(keyboard->down)) pos.y += keyboard->dy;
     if (pos.u == actor->pos.u) return;      // most frames
-    if (keyboard->constrainer) actor_constrain(keyboard->constrainer, &pos);
+    actor_constrain(keyboard->constrainer, &pos);
     actor_move_to(actor, (int16_t)pos.x, (int16_t)pos.y);
 }
 
@@ -27,7 +27,7 @@ void actor_mover_keyboard_init(
     int16_t dx,
     int16_t dy
 ) {
-    assert(keyboard);
+    assert(keyboard && constrainer);
     keyboard->base.move = keyboard_move;
     keyboard->constrainer = constrainer;
     keyboard->dx = dx;
