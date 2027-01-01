@@ -5,7 +5,7 @@ C has no classes, but ACTORLIB has inheritance. A cursor *is an* actor. A card w
 It is two ideas, and neither is magic:
 
 1. **Put the parent's struct first.** Then a pointer to the child is also a pointer to the parent.
-2. **Carry a list of phone numbers.** Each object knows which functions to call for its own type.
+2. **Carry a calling card of functions.** Each object points to a table of the functions to call for its own type.
 
 The code below is all in [`src/DEMO/demo_pets.c`](../src/DEMO/demo_pets.c), and it runs.
 
@@ -41,13 +41,13 @@ actor_t* actor = (actor_t*)pet;     // "I only care that it's an actor"
 
 Anything that works on an actor now works on a pet: `actor_move_to`, `actor_set_mover`, being a child of another actor, all of it. You wrote none of that.
 
-## Idea 2: a list of phone numbers
+## Idea 2: a calling card of functions
 
 ACTORLIB has never heard of your pet. So how can it paint one?
 
-Every object carries a card of phone numbers: who to ring to clean up, who to ring to paint, who to ring to update. ACTORLIB doesn't know who will answer. It just rings the number on the card.
+Every object carries a calling card: a table of its type's functions, one to clean up, one to paint, one to update. To paint any actor, ACTORLIB looks up the paint function in that actor's table and calls it. It never needs to know what type the actor is.
 
-In C, a phone number is a function pointer, and the card is a struct of them, called the **ops table**. First write the functions:
+In C, the table is a struct of function pointers, called the **ftable**, short for function table. First write the functions:
 
 ```c
 static void pet_paint(actor_t* actor) {
@@ -64,18 +64,44 @@ static void pet_deinit(actor_component_t* component) {
 }
 ```
 
-Then the card, with the numbers in this order: clean up, paint, update.
+Then put them in the table:
 
 ```c
-static const actor_ops_t PET_OPS = { { pet_deinit }, pet_paint, actor_base_update };
+static const actor_ftable_t PET_FTABLE = {
+    { pet_deinit },         // deinit: a pet's own
+    pet_paint,              // paint: a pet's own
+    actor_base_update       // update: inherited from actor
+};
 ```
 
-A pet has nothing special to do each frame, so for update it gives the ordinary actor's number, `actor_base_update`. That is how you inherit a function: put your parent's on your card.
+Piece by piece:
 
-There is one card for each *type*, shared by every pet, and each object only holds a pointer to it.
+| Piece | What it means |
+|---|---|
+| `static` | private to this file |
+| `const` | the table never changes |
+| `actor_ftable_t` | the type of the table: a slot each for deinit, paint and update |
+| `PET_FTABLE` | this table's name. There is one for each *type*, shared by every pet; each object only holds a pointer to it |
+| `{ pet_deinit }` | the function that cleans up a pet |
+| `pet_paint` | the function that paints a pet. There are no brackets after it: `pet_paint` is a pointer to the function, `pet_paint(actor)` would call it |
+| `actor_base_update` | a pet does nothing special each frame, so it uses the plain actor's function. **That is how you inherit a function: put your parent's in your table** |
+
+The order matters, because C fills the slots by position.
+
+Why does `pet_deinit` have braces of its own? It's the dolls again. The actor's table has a smaller table inside it, and that comes first:
+
+```c
+typedef struct {
+    actor_component_ftable_t base;
+    void (*paint)(actor_t* actor);
+    void (*update)(actor_t* actor, uint16_t tick);
+} actor_ftable_t;
+```
+
+The smaller table holds only `deinit`. The code that looks after parents and children uses just that part, so it can clean up any object without knowing that painting exists. The tables inherit the same way the structs do: base first.
 
 Two things to notice in the functions:
-- **They are handed an `actor_t*`, and turn it back into a `pet_t*`.** That is safe here, because only pets carry this card.
+- **They are handed a pointer to a parent type, and turn it back into a `pet_t*`.** That is safe here, because only pets, and types made from pet, use this function.
 - **They finish by calling the parent's version,** `actor_base_paint` and `actor_deinit`. In C++ or Java you would say "call super". Do your own bit, then let your parent do theirs.
 
 ## Making one
@@ -83,8 +109,8 @@ Two things to notice in the functions:
 Two functions. `_init` fills in an object, and `_new` gets the memory for one first:
 
 ```c
-static void pet_init(pet_t* pet, const actor_ops_t* ops, const char* name) {
-    actor_init(&pet->base, ops ? ops : &PET_OPS);
+static void pet_init(pet_t* pet, const actor_ftable_t* ftable, const char* name) {
+    actor_init(&pet->base, ftable ? ftable : &PET_FTABLE);
     pet->name = name;
 }
 
@@ -98,7 +124,7 @@ static pet_t* pet_new(actor_composite_t* parent, const char* name) {
 ```
 
 - `pet_init` fills in the actor part by calling `actor_init`, then adds its own.
-- It takes an `ops` so that a *child* of pet can pass its own card. `NULL` means "I'm an ordinary pet".
+- It takes an `ftable` so that a *child* of pet can pass its own table. `NULL` means "I'm an ordinary pet".
 - `actor_component_set_parent` gives the pet to its parent, which will free it.
 
 ## Again, one doll bigger
@@ -117,19 +143,19 @@ static void puppy_paint(actor_t* actor) {
     for (uint16_t i = 0; i < puppy->woofs; ++i) printf("  puppy woof!\n");
 }
 
-static const actor_ops_t PUPPY_OPS = { { pet_deinit }, puppy_paint, actor_base_update };
+static const actor_ftable_t PUPPY_FTABLE = { { pet_deinit }, puppy_paint, actor_base_update };
 
 static puppy_t* puppy_new(actor_composite_t* parent, const char* name, uint16_t woofs) {
     puppy_t* puppy = malloc(sizeof(*puppy));
     if (!puppy) return NULL;
-    pet_init(&puppy->base, &PUPPY_OPS, name);
+    pet_init(&puppy->base, &PUPPY_FTABLE, name);
     puppy->woofs = woofs;
     actor_component_set_parent((actor_component_t*)puppy, parent);
     return puppy;
 }
 ```
 
-Look at the card: `pet_deinit` is a pet's number, `puppy_paint` is its own, and `actor_base_update` is an actor's. Three generations on one card.
+Look at its table: `pet_deinit` is a pet's function, `puppy_paint` is its own, and `actor_base_update` is an actor's. Three generations in one table.
 
 ## The payoff
 
@@ -161,7 +187,7 @@ Pip goes home
 Rex goes home
 ```
 
-`demo_pets` paints only the garden, and frees only the garden. The garden rang each child's number, Rex answered as a pet and Pip as a puppy, and both were cleaned up. Pip gives a pet woof first, because `puppy_paint` calls `pet_paint`, then adds its own two. The library did that without knowing that pets exist.
+`demo_pets` paints only the garden, and frees only the garden. For each child, the library looked in the child's table and called what it found: a pet's functions for Rex, a puppy's for Pip. Pip gives a pet woof first, because `puppy_paint` calls `pet_paint`, then adds its own two. The library did that without knowing that pets exist.
 
 To run it, call `demo_pets();` from `src/main.c`, as in [Getting started](getting-started.md#your-first-actor).
 
@@ -170,9 +196,9 @@ To run it, call `demo_pets();` from `src/main.c`, as in [Getting started](gettin
 | C++ | Here |
 |---|---|
 | `class pet : public actor` | `typedef struct { actor_t base; ... } pet_t;` |
-| virtual function | a function pointer in the ops table |
-| vtable | the ops table, `PET_OPS` |
-| the hidden vtable pointer | `ops`, not hidden, set by `_init` |
+| virtual function | a function pointer in the ftable |
+| vtable | the ftable, `PET_FTABLE` |
+| the hidden vtable pointer | `ftable`, not hidden, set by `_init` |
 | `override` | put your function in your table |
 | `actor::paint()` | `actor_base_paint(actor)` |
 | constructor, `new` | `pet_init`, `pet_new` |
@@ -183,16 +209,16 @@ C++ writes all this for you. Here you can see every piece, and what each one cos
 ## Rules to keep
 
 1. **`base` goes first.** Put anything before it and every cast is wrong. The compiler won't tell you.
-2. **Call through the card.** Use `actor_paint(actor)`, never `pet_paint(actor)`, unless you are a child calling your parent's.
+2. **Call through the table.** Use `actor_paint(actor)`, never `pet_paint(actor)`, unless you are a child calling your parent's.
 3. **Call the parent's version too.** Forget it in paint and your children don't show. Forget it in deinit and they are never freed.
-4. **Free with `actor_free`, never `free`.** Only `actor_free` rings the clean-up number.
+4. **Free with `actor_free`, never `free`.** Only `actor_free` calls the type's deinit.
 5. **Casting up is always safe; casting down is a promise.** A puppy is always an actor. An actor is only a puppy if you know it is.
 
 ## To make your own type
 
 1. A struct with its parent's struct first, named `base`.
 2. The functions you want to change, each calling the parent's version.
-3. A `static const actor_ops_t` table: yours where you changed something, the parent's where you didn't.
+3. A `static const actor_ftable_t` table: yours where you changed something, the parent's where you didn't.
 4. `_init`: call the parent's init with your table, then set your own members.
 5. `_new`: `malloc`, `_init`, then `actor_component_set_parent`.
 

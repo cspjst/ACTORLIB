@@ -31,7 +31,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **`actor_t` (`actor.h` / `.c`, workshop f6d0760, 1076c0f, 04b00b7):**
   - it embeds `actor_composite_t`, so an actor owns actors;
   - `pos` is a `gfx_point_t` in screen pixels. Jeremy tried fixed point first; 10:6 stopped at x = 511 of 640;
-  - `actor_ops_t` extends the component's ops with virtual `paint` and `update`;
+  - `actor_ftable_t` (was `actor_ops_t`; Jeremy chose `ftable`, for function table, 1 Jan 2027) extends the component's ftable with virtual `paint` and `update`;
   - `actor_base_paint` paints the children in order, and `actor_base_update` runs the actor's mover, then updates the children;
   - the movers: `actor_mover_t` is const, borrowed and shared, and works from a `tick`. `actor_set_mover`, and `actor_move_by` / `_to`, which move everything below too.
 - **`actor_orbit_t`** (`actor_orbit.h` / `.c`): a mover for a parent ("the orbit is the parent its children are offset"). It turns the children round the parent's pos, evenly spaced, with live FXPLIB maths.
@@ -60,8 +60,8 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 ## Handover (31 Dec 2026): the composite
 
 - **`actor_composite.h` / `.c`: done, under Jeremy's name** (c49a36d, 7e0f205, 0cff465). It's based on his QUESTLIB `quest_composite.h` (github.com/ifknot/QUESTLIB), with the arena dropped: "parent to own children they will self register".
-  - **Ops table:** `actor_component_t` starts with a `const actor_component_ops_t* ops`, holding only `deinit` for now: the virtual teardown. Each type's deinit releases what it owns, then calls its base's deinit, and never frees.
-  - **`actor_component_free`** frees any type: off its parent, `ops->deinit`, `free`.
+  - **Ftable:** `actor_component_t` starts with a `const actor_component_ftable_t* ftable`, holding only `deinit` for now: the virtual teardown. Each type's deinit releases what it owns, then calls its base's deinit, and never frees.
+  - **`actor_component_free`** frees any type: off its parent, `ftable->deinit`, `free`.
   - **A composite's deinit** pops and frees every child, children first, then frees the array.
   - **`_new(parent)` registers the new object; `_init` never does,** so an object on the stack can't end up owned.
   - **`actor_component_set_parent(child, parent)`** replaces add and remove, as Qt's `setParent` (Jeremy's choice):
