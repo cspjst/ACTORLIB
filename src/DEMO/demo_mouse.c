@@ -1,7 +1,6 @@
 /**
- * The hand cursor following the mouse. Written by Claude.
+ * The hand cursor following the mouse, or the arrow keys. Written by Claude.
  */
-#include <conio.h>
 #include <stdio.h>
 #include <stdint.h>
 
@@ -9,13 +8,18 @@
 #include "../GFX/gfx.h"
 #include "../ACTOR/actor.h"
 #include "../ACTOR/actor_cursor_simple.h"
+#include "../ACTOR/actor_mover_keyboard.h"
 #include "../ACTOR/actor_mover_mouse.h"
 #include "../include/BIOS/bios_clock_services.h"
+#include "../include/BIOS/bios_keyboard_handler.h"
+#include "../include/BIOS/bios_keyboard_services.h"
 #include "../include/MOUSE/mouse_services.h"
 
 #define CELL_WIDTH  16
 #define CELL_HEIGHT 8
 #define HAND        0                   // the hand is the first cursor in the set
+#define KEYS_DX     4                   // pixels a frame while an arrow is held
+#define KEYS_DY     2                   // half as many, as they are about twice as tall
 #define RACE        0                   // one small cursor is done before the beam leaves the retrace: always race it
 
 // wait until the rows of a cell at a and at b can be changed without the beam catching it
@@ -32,6 +36,9 @@ static void sync(gfx_point_t a, gfx_point_t b, uint16_t cutoff) {
 void demo_mouse() {
     char under[GFX_BLOCK_BYTES(CELL_WIDTH, CELL_HEIGHT)];
     actor_mover_mouse_t mouse;
+    actor_mover_keyboard_t keyboard;
+    actor_constrainer_stop_t screen;
+    bios_key_t key;
     actor_cursor_set_t* cursors;
     actor_t* stage;
     actor_cursor_simple_t* cursor;
@@ -42,7 +49,7 @@ void demo_mouse() {
     gfx_point_t at, next;
     uint32_t frames = 0;
 
-    if (!mouse_reset_get_installed_flag(&buttons)) { printf("no mouse driver: load one, e.g. MOUSE.COM\n"); return; }
+    int has_mouse = mouse_reset_get_installed_flag(&buttons) != 0;
     cursors = actor_cursor_set_load_pbm("..\\img\\CURSORS.PBM", "..\\img\\CURSORS.POS", CELL_HEIGHT);
     if (!cursors) return;
     stage = actor_new(NULL);
@@ -50,19 +57,32 @@ void demo_mouse() {
     cursor = actor_cursor_simple_new((actor_composite_t*)stage, cursors, HAND);
     if (!cursor) { actor_free(stage); actor_cursor_set_free(cursors); return; }
     actor_mover_mouse_init(&mouse, NULL);           // the driver keeps to the screen: no constrainer needed
-    actor_set_mover(&cursor->base, &mouse.base);
+    actor_constrainer_stop_init(&screen, 0, 0, GFX_SCREEN_WIDTH - 1, GFX_SCREEN_HEIGHT - 1);
+    actor_mover_keyboard_init(&keyboard, &screen.base, KEYS_DX, KEYS_DY);
+    actor_set_mover(&cursor->base, has_mouse ? &mouse.base : &keyboard.base);
+    actor_move_to(&cursor->base, GFX_SCREEN_WIDTH / 2, GFX_SCREEN_HEIGHT / 2);
 
-    printf("the hand follows the mouse: press a key to start, and another to leave\n");
-    getch();
+    printf(has_mouse ? "the hand follows the mouse: K for the arrow keys, M for the mouse again, ESC to leave\n"
+                     : "no mouse driver, so the arrow keys move the hand: ESC to leave\n");
+    printf("press a key to start\n");
+    bios_wait_for_keystroke_and_read(&key);
     old_mode = gfx_enter();
-    mouse_reset_get_installed_flag(&buttons);       // again, so the driver knows the mode: x 0..639, y 0..199
+    if (has_mouse) mouse_reset_get_installed_flag(&buttons);    // again, so the driver knows the mode: x 0..639, y 0..199
     cutoff = gfx_sync_can_race() ? RACE : GFX_SYNC_CHASE;
     gfx_fill_rows(0x5555, 0xAAAA);
     actor_update(stage, tick);
     at = actor_cursor_simple_corner(cursor);
     gfx_block_copy_bound(under, at.u, CELL_WIDTH, CELL_HEIGHT, gfx_bound_hang);
+    bios_keyboard_handler_install();
     bios_read_system_clock(&t0);
-    while (!kbhit()) {
+    while (!bios_is_key_pressed(SCAN_ESC)) {
+        bios_keyboard_next_frame();
+        bios_keyboard_flush();
+        if (bios_is_key_pressed(SCAN_K)) actor_set_mover(&cursor->base, &keyboard.base);
+        if (has_mouse && bios_is_key_pressed(SCAN_M)) {
+            mouse_set_cursor_position(cursor->base.pos.x, cursor->base.pos.y);      // or the hand would jump
+            actor_set_mover(&cursor->base, &mouse.base);
+        }
         actor_update(stage, ++tick);
         next = actor_cursor_simple_corner(cursor);
         sync(at, next, cutoff);
@@ -72,8 +92,9 @@ void demo_mouse() {
         at = next;
         ++frames;
     }
-    getch();
     bios_read_system_clock(&t1);
+    bios_keyboard_handler_remove();
+    bios_keyboard_flush();                          // the ESC
     gfx_leave(old_mode);
     if (t1 > t0) printf("%lu frames, %lu a second\n", frames, frames * 182UL / ((t1 - t0) * 10UL));
     actor_free(stage);
