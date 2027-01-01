@@ -8,7 +8,7 @@
 #include "demo_first.h"
 #include "../GFX/gfx.h"
 #include "../ACTOR/actor.h"
-#include "../ACTOR/actor_cursor.h"
+#include "../ACTOR/actor_cursor_simple.h"
 #include "../ACTOR/actor_orbit.h"
 
 #define CELL_WIDTH  16
@@ -18,7 +18,7 @@ void demo_first() {
     gfx_bmp_t* bmp;
     gfx_strip_t* strip;
     actor_t* stage;
-    actor_cursor_t* cursor;
+    actor_cursor_simple_t* cursor;
     actor_orbit_t orbit;
     gfx_point_t hotspot;
     gfx_mode_t old_mode;
@@ -38,7 +38,7 @@ void demo_first() {
     if (!stage) { gfx_strip_free(strip); return; }
     hotspot.x = 3;
     hotspot.y = 1;
-    cursor = actor_cursor_new((actor_composite_t*)stage, strip, 0, hotspot);
+    cursor = actor_cursor_simple_new((actor_composite_t*)stage, strip, 0, hotspot);
     if (!cursor) { actor_free(stage); gfx_strip_free(strip); return; }
 
     // 3. the movement
@@ -50,13 +50,13 @@ void demo_first() {
     old_mode = gfx_enter();
     gfx_fill_rows(0xFFFF, 0xFFFF);
     actor_update(stage, tick);
-    at = actor_cursor_corner(cursor);
+    at = actor_cursor_simple_corner(cursor);
     gfx_block_copy(under, at, CELL_WIDTH, CELL_HEIGHT);
     while (!kbhit()) {
         actor_update(stage, tick++);
         gfx_sync();
         gfx_block_paste(under, at, CELL_WIDTH, CELL_HEIGHT);
-        at = actor_cursor_corner(cursor);
+        at = actor_cursor_simple_corner(cursor);
         gfx_block_copy(under, at, CELL_WIDTH, CELL_HEIGHT);
         actor_paint(stage);
     }

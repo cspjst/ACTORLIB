@@ -1,5 +1,5 @@
 /**
- * The example in docs/inheritance.md. Written by Claude.
+ * The example in docs/inheritance-explainer.md. Written by Claude.
  */
 #ifndef DEMO_PETS_H
 #define DEMO_PETS_H

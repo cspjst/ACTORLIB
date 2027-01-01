@@ -1,5 +1,5 @@
 /**
- * The example in docs/inheritance.md: keep the two the same. Written by Claude.
+ * The example in docs/inheritance-explainer.md: keep the two the same. Written by Claude.
  */
 #include <stdio.h>
 #include <stdlib.h>
