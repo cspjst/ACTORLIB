@@ -10,7 +10,12 @@
 |---|---|---|
 | [`actor_component_t`](../src/ACTOR/actor_composite.h) | **Written** | anything that can be in the ownership tree |
 | [`actor_composite_t`](../src/ACTOR/actor_composite.h) | **Written** | a component that has children, and owns them |
-| [`actor_cursor_t`](../src/ACTOR/actor_cursor.h) | **Written** | a mouse cursor: a masked image and its hotspot |
+| [`actor_constrainer_t`](../src/ACTOR/actor_constrainer.h) | **Written** | interface: where an actor may go |
+| &nbsp;&nbsp;- `actor_constrainer_stop_t` | **Written** | stops at the edges of a rectangle |
+| &nbsp;&nbsp;- bounce | Planned | turns back at the edges |
+| &nbsp;&nbsp;- step | Planned | keeps to every second pixel, say, for dragging cards |
+| &nbsp;&nbsp;- wrap | Planned | off one side and on at the other |
+| [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | **Written** | a cursor with one masked image and its hotspot |
 | [`actor_mover_t`](../src/ACTOR/actor.h) | **Written** | interface: how an actor moves |
 | &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
 | &nbsp;&nbsp;- glide mover | Planned | glides an actor from one point to another |
@@ -45,4 +50,4 @@
 | `newtonian_collider` | Planned | holds a collision detector, and makes actors that touch bounce off each other |
 | `stage_t` | Planned | the core of a game or app |
 
-An *interface* is a struct with a function in it, which other types extend: see [Inheritance in plain C](inheritance.md).
+An *interface* is a struct with a function in it, which other types extend: see [Inheritance in plain C](inheritance-explainer.md).

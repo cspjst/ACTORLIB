@@ -244,4 +244,4 @@ C++ writes all this for you. Here you can see every piece, and what each one cos
 4. `_init`: call the parent's init with your table, then set your own members.
 5. `_new`: `malloc`, `_init`, then `actor_component_set_parent`.
 
-For a real one that draws, read [`actor_cursor.c`](../src/ACTOR/actor_cursor.c). It is these five steps and little else.
+For a real one that draws, read [`actor_cursor_simple.c`](../src/ACTOR/actor_cursor_simple.c). It is these five steps and little else.

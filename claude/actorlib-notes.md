@@ -18,11 +18,13 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 
 ## Handover (1 Jan 2027, later): docs, and the plan on Trello
 
-- **`docs/`** holds pages reached from the README, for retro programmers who know C and DOS (Jeremy chose a folder over the GitHub wiki). `docs/getting-started.md` is the first. It walks through `src/DEMO/demo_first.c`: keep the two the same. `docs/inheritance.md` explains the inheritance model simply, with pets, from `src/DEMO/demo_pets.c`: same rule. `docs/modules.md` is the list of modules, written and planned, and a working document: **Trello mirrors it**. Every module has a card (the clock watchers share the clock's), and its status follows the card's list: Done is Written, Todo is Next, Backlog is Planned. Change both together. Trello links stay off the page, as the board is private. Other pages suggested: actors, movers, graphics.
+- **`docs/`** holds pages reached from the README, for retro programmers who know C and DOS (Jeremy chose a folder over the GitHub wiki). `docs/getting-started.md` is the first. It walks through `src/DEMO/demo_first.c`: keep the two the same. `docs/inheritance-explainer.md` explains the inheritance model simply, with pets, from `src/DEMO/demo_pets.c`: same rule. `docs/modules.md` is the list of modules, written and planned, and a working document: **Trello mirrors it**. Every module has a card (the clock watchers share the clock's), and its status follows the card's list: Done is Written, Todo is Next, Backlog is Planned. Change both together. Trello links stay off the page, as the board is private. Other pages suggested: actors, movers, graphics.
 - **README:** new description, gallery above the design, one column headed by its graphics mode, GIFs only.
 - **Root kept short:** scripts, clangd settings and `README.md.in` are in `src/` (see LIBFORGE's notes).
 - **New cards:** `stage_t` (the core game/app abstraction), `collision_detector` (a general interface; bounding box is one implementer), `dirty_rectangle_manager`, clock and `clock_watcher` (countdown and others implement it), label, and a ticking clock demo.
 - **More new cards:** `dice_t` (needs PRNGLIB), `event_publisher_t` and `event_watcher_t` (Jeremy: start them in ACTORLIB), `newtonian_mover`, and `newtonian_collider` (Jeremy: it holds a collision detector, it isn't one).
+- **`actor_constrainer_t`** (`actor_constrainer.h` / `.c`, started 1 Jan 2027): from Jeremy's RETROLIB `src/SIM`, where a constrainer function is passed to the update. Limits go on positions before drawing, so the blits never clip. `actor_constrainer_stop_t` is written; wrap, step and bounce are planned. The mover holds it, not the actor (Jeremy, 1 Jan): each kind of mover that wants one has a pointer, so `actor_mover_t` and the orbit don't change. Nothing uses it yet; the mouse mover will be first.
+- **The mouse (Jeremy, 1 Jan):** two separate parts. The cursor is an actor, polled every frame by a mover; only buttons are events, no move events. `docs/mouse-explainer.md` is started, not finished, and not linked from the README yet.
 - **Randomness became its own library,** PRNGLIB.
 - **Before a first release:** `ACTOR.lib` is built from `ACTOR/*.c` only, so it leaves out `GFX/gfx_cga.c`. Jeremy knows.
 - **Next:** still the mouse mover (Todo).
@@ -36,9 +38,9 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
   - `actor_base_paint` paints the children in order, and `actor_base_update` runs the actor's mover, then updates the children;
   - the movers: `actor_mover_t` is const, borrowed and shared, and works from a `tick`. `actor_set_mover`, and `actor_move_by` / `_to`, which move everything below too.
 - **`actor_orbit_t`** (`actor_orbit.h` / `.c`): a mover for a parent ("the orbit is the parent its children are offset"). It turns the children round the parent's pos, evenly spaced, with live FXPLIB maths.
-- **`actor_cursor_t` extends `actor_t`:**
+- **`actor_cursor_simple_t` extends `actor_t`** (was `actor_cursor_t`; renamed 1 Jan 2027, without its mouse `status` member, as an animated cursor will come beside it):
   - `pos` is the hotspot (`dpos` was renamed `hotspot`);
-  - its paint override blits at `actor_cursor_corner`, and it owns its two slices;
+  - its paint override blits at `actor_cursor_simple_corner`, and it owns its two slices;
   - `_load_pbm` is still Jeremy's stub.
 - **The cursor demo:** a stage with a sway mover (the demo's own `sway_t`), a ring with the orbit, and 5 cursors, hotspots from `CURSORS.POS`, with a line for each step of preparing the assets. **30 frames a second on Jeremy's XT**, just over one retrace a frame. The benchmark runs for many seconds on an XT, which first looked like a crash.
 - **Jeremy's calls today:**

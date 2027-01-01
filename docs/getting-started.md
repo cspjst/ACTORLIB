@@ -65,7 +65,7 @@ stage = actor_new(NULL);
 if (!stage) { gfx_strip_free(strip); return; }
 hotspot.x = 3;
 hotspot.y = 1;
-cursor = actor_cursor_new((actor_composite_t*)stage, strip, 0, hotspot);
+cursor = actor_cursor_simple_new((actor_composite_t*)stage, strip, 0, hotspot);
 if (!cursor) { actor_free(stage); gfx_strip_free(strip); return; }
 ```
 
@@ -96,13 +96,13 @@ It looks like a tall ellipse, because mode 6 pixels are taller than they are wid
 old_mode = gfx_enter();
 gfx_fill_rows(0xFFFF, 0xFFFF);
 actor_update(stage, tick);
-at = actor_cursor_corner(cursor);
+at = actor_cursor_simple_corner(cursor);
 gfx_block_copy(under, at, CELL_WIDTH, CELL_HEIGHT);
 while (!kbhit()) {
     actor_update(stage, tick++);
     gfx_sync();
     gfx_block_paste(under, at, CELL_WIDTH, CELL_HEIGHT);
-    at = actor_cursor_corner(cursor);
+    at = actor_cursor_simple_corner(cursor);
     gfx_block_copy(under, at, CELL_WIDTH, CELL_HEIGHT);
     actor_paint(stage);
 }
@@ -133,7 +133,7 @@ Free the actors before the strip, because the cursor is still using the strip's 
 
 ## Things to try
 
-- Change the `0` in `actor_cursor_new` to 1, 2, 3 or 4 for the other cursors. Their hotspots are in `img/CURSORS.POS`, one to a line.
+- Change the `0` in `actor_cursor_simple_new` to 1, 2, 3 or 4 for the other cursors. Their hotspots are in `img/CURSORS.POS`, one to a line.
 - Add a second cursor to the same stage. The orbit spaces its children evenly, so the two sit opposite each other. It needs its own `under` and `at`.
 - Move the stage a little each frame with `actor_move_by`, and the circle goes with it.
 
@@ -148,7 +148,7 @@ Free the actors before the strip, because the cursor is still using the strip's 
 
 ## Where next
 
-- [Inheritance in plain C](inheritance.md): how a cursor can be an actor, and how to make your own type
+- [Inheritance in plain C](inheritance-explainer.md): how a cursor can be an actor, and how to make your own type
 - [`src/ACTOR/actor.h`](../src/ACTOR/actor.h): the actor, painting, updating, movers, and how to make your own type
 - [`src/ACTOR/actor_composite.h`](../src/ACTOR/actor_composite.h): parents and children
 - [`src/GFX/gfx.h`](../src/GFX/gfx.h): every graphics call, in one list
