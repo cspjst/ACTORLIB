@@ -11,7 +11,7 @@
  * + each frame: actor_update the root with a count of frames, then actor_paint it
  * + errors: _new returns NULL and sets errno
  * @warn an actor's children must all be actors: they are painted, updated and moved as actors
- * @note docs/inheritance.md explains how one type extends another
+ * @note docs/inheritance-explainer.md explains how one type extends another
  * @note a type, e.g. a card:
  *  typedef struct { actor_t base; gfx_slice_t* face; } card_t;
  *  card_paint(a):   blit the face at a->pos.u, then actor_base_paint(a) for any children

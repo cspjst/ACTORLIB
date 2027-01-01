@@ -28,7 +28,7 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 
 [Run the demo, build it, and put your first actor on the screen](docs/getting-started.md).
 
-### [ELI5 - Inheritance in plain C](docs/inheritance.md)
+### [ELI5 - Inheritance in plain C](docs/inheritance-explainer.md)
 
 C has no classes, but here a cursor *is an* actor. How it works, explained with pets.
 
