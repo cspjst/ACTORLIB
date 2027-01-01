@@ -156,3 +156,33 @@ In DOSBox-X, the bounders matched a slow reference at 1,554 positions each, and 
 **What it adds up to:** the cursor is finished in its simple form, and a card can be carried, though nothing yet decides what is picked up or where it lands. That needs clicks, and the drag and drop manager.
 
 **Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (1 Jan 2027); commits 35e1ed6, 08ba81d, 0892872, 9cb5364, 843fc5e, 594e1cb; CGALIB 461f14e; `claude/actorlib-notes.md`.
+
+---
+
+## 6. Events, the ring and the cursor that clenches (1 Jan 2027, about 17:15–20:45)
+
+### 6.1 The problem as it appeared
+The cursor could carry a card, but nothing told a program that a button had been pressed, and an XT with no mouse could do nothing at all.
+
+### 6.2 What was considered
+- **Who hears a click.** A handler for the mouse, or something general. Jeremy: "i know we only have mouse buttons at the moment but i sense we should abstract it". So events are named for what happened, not for the device, and Space can send the same press as the left button.
+- **How events travel.** Jeremy: "events come into the system and are passed on to actors unless they belong to the actor". The handler sits on the actor beside the mover.
+- **Where an actor is.** Hit testing needed bounds that moved with the actor ("bounds must move!"). Claude wrote a union of `pos` and `size`; Jeremy pointed out that `gfx_rect_t` already had both parts.
+- **Asking or being told.** Claude first asked the driver once a frame. Jeremy had wanted the driver's interrupt and a ring buffer since December, and got them "at last!". He first wrote INT 9 for INT 33h, and the keyboard ring that suggested went on the Maybe list.
+- **The stateful cursor.** It extends the simple cursor and swaps what its parent is holding, so it needs no paint of its own. Jeremy: "it brings joy to my OOP heart!"
+
+### 6.3 What was decided
+- The INT 9 handler lives in BIOSLIB, and is lean: is this key down, and no more.
+- A keyboard mover must have a constrainer.
+- Installing and removing handlers is the stage's kind of housekeeping, so it is not built anywhere else meanwhile.
+- No Watcom DOS headers in library code: the handlers are in assembly. Inline assembly uses `;` for line comments and numbered `//` for sections, now in the shared guide.
+- Next, a draggable actor that `card_t` extends, with its pictures lent by an image manager. Claude had suggested one shared drag handler for all the cards; Jeremy's type can remember where its card came from, and a shared handler can't.
+
+### 6.4 What the checks said
+- BIOSLIB 0.10.0 overwrote memory, because its assembly named variables without loading DS. Jeremy recognised it: "the old explicit DS bug we found in cga lib lookup table". The audit now looks for it.
+- Two handlers that both tidy up at exit could undo each other if removed in the wrong order. Found while designing the second, and fixed in BIOSLIB 0.11.1.
+- All of it passes throwaway tests in DOSBox-X, and the mouse demo runs at 59 frames a second at about XT speed. Jeremy: "clicks work". None of it has run on the XT, which can't be reached until the spare room is cleared.
+
+**What it adds up to:** every part that dragging leans on now exists: events to pick up and drop, a cursor to carry, and a fist to show it.
+
+**Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (1 Jan 2027); commits 6fff795, a6c955d, 7e05173, ed30d9d, 0c548ab, bddfabf, bc6647e; BIOSLIB 854532f; MOUSELIB 0b1a6ba; `claude/actorlib-notes.md`.

@@ -2,6 +2,29 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Start here (2 Jan 2027): one card, one hand
+
+Everything is committed and nothing is half written. Next is dragging and dropping, starting with a single card. Decided (Jeremy, 1 Jan):
+- a plain actor stands in for the stage and is the card's parent. Picking the card up makes it the cursor's child, and dropping it gives it back;
+- a draggable actor type, which `card_t` extends with a face and a back. This replaces Claude's suggestion of a shared drag handler, which couldn't remember where each card came from;
+- `image_manager_t` owns the pictures and lends pointers to the actors;
+- dirty rectangles wait: the demo does its two save-unders, card and hand, by itself.
+
+The order, each in a small form (Claude's sketches; Jeremy hasn't yet said to write them, so ask):
+1. **`image_manager_t`** (https://trello.com/c/peb6S7GA). `look_t` is an image and its mask; `image_manager_new(capacity)`, `image_manager_load(manager, path, cell_height)`, `image_set_look(set, cell, mask)`, `image_manager_free`. The same file or picture gives back the same pointer. Nothing is dropped from the cache: free it after the actors. Leave the cursor set alone for now.
+2. **`actor_draggable_t`**: `actor_t base`, the cursor that carries it (borrowed), and home: the parent and place it was picked up from. Like `actor_cursor_stateful_t` it has its own event handler, set by its init. A press inside its bounds: remember home, become the cursor's child, return true. A release while held: go back to a parent, return true. The cursor is asked first and passes events to its children, so a held card always hears the release.
+3. **`card_t`**: `actor_draggable_t base`, `const look_t*` face and back, `is_face_up`. It only paints.
+4. **The demo:** put back what was under the hand, then under the card; save and paint the card; save and paint the hand.
+
+Watch for:
+- `actor_draggable_t` needs `bounds.dim` set to the picture's size, or nothing is ever on it;
+- a held card's own mover would fight the hand: set it aside while it is held;
+- a card can hang off the edge while held: `gfx_blit_draw_bound` and the block calls with `gfx_bound_hang`;
+- 21 Dec's "x in steps of 2" for dragging needs the step constrainer, which isn't written; the mouse mover takes a constrainer;
+- `CARDPACK.PBM`: cells 40 x 40, faces 0 to 51, mask 53, backs 54 to 59.
+
+Waiting on the XT (the spare room first: https://trello.com/c/1HMuWSyo): the mouse demo, `TEST.exe` in `bin`, needs `img/CURSORS.PBM` and `.POS` beside it. The keyboard handler, the mouse ring and drawing off the edges have never run on real hardware. Jeremy has clicked through the ring ("clicks work"); the fist with a real mouse is not reported yet.
+
 ## Audit (24 Dec 2026)
 
 Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); committed 25 Dec.
@@ -40,7 +63,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **Keyboard (Jeremy, 1 Jan):** BIOSLIB 0.11.1 vendored (0.10.0 overwrote memory: don't use it), with an INT 9 handler: `bios_is_key_down` (held). Single presses come from the BIOS (INT 16h), as `demo_mouse` does; `bios_is_key_pressed` was removed (Jeremy: keep it lean). `actor_mover_keyboard_t` (Claude wrote it at Jeremy's request) moves an actor by dx, dy a frame while its keys are held, so the cursor works without a mouse (https://trello.com/c/7qnIJotU). It must have a constrainer (Jeremy: no unconstrained keyboard mover), asserted at init. Arrows by default, changeable after init; the program installs the handler; constant speed. `demo_mouse` has K and M to change movers. 22 checks passed in DOSBox-X, and the demo ran at 59 fps at 315 cycles. On a fast machine `gfx_sync_area` lets the loop round twice a frame (120 fps), so the hand goes twice as fast: Jeremy wants a pace checker in the clock for this (https://trello.com/c/I0gERyNT). `docs/keyboard-explainer.md` is a draft (Claude), not linked from the README. Not tried on 86Box or the XT. Key events are in Maybe. Two more ideas Jeremy found interesting have no cards: actions instead of keys ("fire" is Space or the left button), and focus for typed text.
 - **Randomness became its own library,** PRNGLIB.
 - **Before a first release:** `ACTOR.lib` is built from `ACTOR/*.c` only, so it leaves out `GFX/gfx_cga.c`. Jeremy knows.
-- **Next:** Jeremy's choice. Clicks (functions 5 and 6, asked once a frame, is Claude's suggestion, not decided), or the drag and drop manager. The cursor stays visible while it carries something (Jeremy, 1 Jan, replacing his 21 Dec decision to hide it).
+- **Next: dragging and dropping.** See "Start here" at the top. The cursor stays visible while it carries something (Jeremy, 1 Jan, replacing his 21 Dec decision to hide it).
 
 ## Handover (1 Jan 2027): actors, the cursor, movers
 
