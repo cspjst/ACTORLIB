@@ -28,7 +28,7 @@
 | `card_pack_t` | Planned | a pack of playing cards |
 | `card_stack_t` | Planned | a stack of cards on the playing surface |
 | `card_t` | Planned | a playing card |
-| clock | Planned | gives out regular pulses |
+| clock | Planned | gives out regular pulses, and checks the pace, so faster machines don't run too fast |
 | `clock_watcher` | Planned | interface: does something with the clock's pulses |
 | &nbsp;&nbsp;- alarm | Planned | goes off at a set time |
 | &nbsp;&nbsp;- blinker | Planned | switches something on and off |
