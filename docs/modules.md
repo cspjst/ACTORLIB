@@ -18,6 +18,8 @@
 | [`actor_cursor_set_t`](../src/ACTOR/actor_cursor_set.h) | **Written** | the art for cursors: images, masks and hotspots, loaded together |
 | [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | **Written** | a cursor with one masked image and its hotspot |
 | [`actor_event_handler_t`](../src/ACTOR/actor.h) | **Written** | interface: what an actor does when something happens to it, such as a click |
+| [`actor_event_key_t`](../src/ACTOR/actor_event_key.h) | **Written** | a key, such as Space, does the work of a mouse button |
+| [`actor_event_mouse_send`](../src/ACTOR/actor_event_mouse.h) | **Written** | the mouse buttons send presses and releases to the actors |
 | [`actor_mover_t`](../src/ACTOR/actor.h) | **Written** | interface: how an actor moves |
 | &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
 | &nbsp;&nbsp;- glide mover | Planned | glides an actor from one point to another |
@@ -49,7 +51,6 @@
 | &nbsp;&nbsp;- `image_handler_single` | Planned | always the same image |
 | `image_manager_t` | Planned | holds and caches images |
 | label | Planned | an actor that shows text |
-| mouse events | Planned | tells subscribers what the mouse did |
 | `newtonian_collider` | Planned | holds a collision detector, and makes actors that touch bounce off each other |
 | `stage_t` | Planned | the core of a game or app |
 

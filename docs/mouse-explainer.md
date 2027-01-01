@@ -117,9 +117,15 @@ To put the card down, give it another parent.
 
 Deciding what to pick up, and where it may be dropped, is the job of a drag and drop manager, which is still to come.
 
-## Clicks (to come)
+## Clicks
 
-Button down and button up, and who gets told.
+The driver interrupts your program the moment a button goes down or comes up, and the news waits in a short queue. Once a frame, `actor_event_mouse_send` passes it on to your actors:
+
+```c
+actor_event_mouse_send(stage, &cursor->base);
+```
+
+Who gets it, and what they do about it, is in [Events explained](event-explainer.md).
 
 ## Cursors that change (to come)
 

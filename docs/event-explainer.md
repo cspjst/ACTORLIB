@@ -124,35 +124,46 @@ click at 300, 60
 
 ### Use a real mouse
 
-Once a frame, ask the driver whether the button has gone down since you last asked. It remembers, so even a very quick click isn't missed:
+Start listening once, after you have set the graphics mode and reset the driver:
 
 ```c
-mouse_action_info_t pressed;
-
-mouse_get_button_press_info(&pressed, MOUSE_BUTTON_LEFT);
-if (pressed.count) {
-    actor_event_t event = { ACTOR_EVENT_PRESS, ACTOR_BUTTON_LEFT };
-    event.pos.x = pressed.x;
-    event.pos.y = pressed.y;
-    actor_send_event(table, &event);
-}
+if (has_mouse) actor_event_mouse_install();
 ```
 
-Do this before `actor_update` and `actor_paint`, and never from inside them.
+Then, once a frame, before `actor_update`:
+
+```c
+actor_event_mouse_send(table, &cursor->base);
+```
+
+That sends a press or a release each time a button has gone down or come up, in the order it happened. `pos` is where the cursor is pointing, since that is what the player was looking at.
+
+And when you have finished:
+
+```c
+actor_event_mouse_remove();
+```
+
+**How it works.** The driver interrupts your program the moment a button changes. That is no time to go turning cards over: you may be halfway through drawing one. So all the interrupt does is drop a note in a **ring buffer**, a short queue, and get out of the way. Your program reads the notes when it is ready, once a frame. However quick the click, its note is waiting.
 
 ### Let Space click too
 
-Where you read [what was typed](keyboard-explainer.md#typing-at-the-same-time), send the same event from wherever the cursor is:
+Tell it which key does the work of which button:
 
 ```c
-if (key.parts.scan == SCAN_SPACE) {
-    actor_event_t event = { ACTOR_EVENT_PRESS, ACTOR_BUTTON_LEFT };
-    event.pos = cursor->base.bounds.point;
-    actor_send_event(table, &event);
-}
+actor_event_key_t space;
+actor_event_key_init(&space, SCAN_SPACE, ACTOR_BUTTON_LEFT);
 ```
 
-The cursor itself has no handler, so it never gets in the way, even though it is on top of everything.
+and then, once a frame:
+
+```c
+actor_event_key_send(&space, table, &cursor->base);
+```
+
+Your cards get the same press and release as from the left button, and can't tell the difference. Holding Space down is one press, not a stream of them. It needs the [keyboard handler](keyboard-explainer.md#listening-in) to be installed.
+
+The cursor itself has no event handler, so it never gets in the way, even though it is on top of everything.
 
 ### Pause the game
 
@@ -218,15 +229,16 @@ Get the second one wrong and the walk carries on through a list that has changed
 
 ## What does it cost?
 
-Next to nothing on an XT, because nothing happens until something happens. A frame with no click costs only the question to the mouse driver. A click that nobody wants asks every actor once.
+Next to nothing on an XT, because nothing happens until something happens. A frame with no click costs one look at an empty queue. A click that nobody wants asks every actor once.
 
 ## Try it
 
 `src/DEMO/demo_events.c` is the whole program. It only prints text, so it needs no graphics, no art and no mouse. Call `demo_events()` from `main.c`.
 
+`src/DEMO/demo_mouse.c` does it with a real mouse, or the arrow keys and Space. Each press leaves a mark on the screen, and so does each release.
+
 ## To come
 
-- **The clicks sent for you:** the mouse and Space parts above, ready made.
-- **Is it on me?** ready made too, so that you needn't write `is_on_card`.
+- **Is it on me?** ready made, so that you needn't write `is_on_card`.
 - **Buttons that remember.** Press a button, slide off it and let go: the button ought to hear about that, wherever the mouse is by then.
 - **News for anyone who asks,** such as "a second has passed". An event looks for the one actor it concerns. News goes to everybody on a list.

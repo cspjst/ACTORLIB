@@ -120,6 +120,6 @@ The cursor doesn't care. It has no mouse code in it and no keyboard code either,
 actor_set_mover(&cursor->base, has_mouse ? &mouse.base : &keyboard.base);
 ```
 
-Everything else works as it did, including [carrying a card](mouse-explainer.md#carrying-something). So a program written for the mouse can be used on a machine that hasn't got one.
+Everything else works as it did, including [carrying a card](mouse-explainer.md#carrying-something). [Space can do the clicking](event-explainer.md#let-space-click-too). So a program written for the mouse can be used on a machine that hasn't got one.
 
-`src/DEMO/demo_mouse.c` is a whole program that does this. K changes to the arrow keys, M goes back to the mouse, and ESC leaves. With no mouse driver, it starts on the arrows.
+`src/DEMO/demo_mouse.c` is a whole program that does this. K changes to the arrow keys, M goes back to the mouse, Space clicks, and ESC leaves. With no mouse driver, it starts on the arrows.
