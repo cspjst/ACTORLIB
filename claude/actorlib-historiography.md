@@ -129,3 +129,30 @@ The cursor demo sways a stage, turns a ring under it and draws five masked curso
 **What it adds up to:** ACTORLIB has its core: a tree of actors that own, paint, update and move whatever is below them, and a first type built on it. On 1 Jan it also gained pages for newcomers, including one that explains the inheritance with pets, and a public list of what is written and planned (`docs/modules.md`). The stage, the cards and the mouse are still to come.
 
 **Sources:** Claude Code sessions in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (27 Dec 2026 to 1 Jan 2027); commits df73668, 4fc6a53, c49a36d, 7e0f205, f6d0760, 1076c0f, 04b00b7, bd582b6, 947a283, 4cb3473; https://github.com/ifknot/QUESTLIB; `claude/actorlib-notes.md`.
+
+---
+
+## 5. The mouse, the edges and the layers (1 Jan 2027, about 16:00–17:15)
+
+### 5.1 The problem as it appeared
+The cursor was an actor, but nothing moved it. Following the mouse raised four questions in turn: what happens at the edge of the screen, how the cursor carries something, what goes over what, and where the hotspots come from.
+
+### 5.2 What was considered
+- **Edges.** Claude first proposed keeping the mouse in with the driver's range functions. Jeremy: "limiting was always meant to be part of the grpahics", with "bounding functions passed to blitters", an idea never finished in CGALIB; "the constraints idea in sim was most mature". It became two things: a constrainer, from RETROLIB's SIM, says where an actor may be, and a bounder, in CGALIB, says which pieces of its picture show. Hanging off an edge and wrapping round a torus turned out to be one problem, drawing part of an image.
+- **Carrying.** Claude's first design gave the mouse mover a grab offset, and worried about two readings of the driver in one frame. Jeremy: "the cursor should parent the picked item and be its mover". Children already moved by the same amount as their parent, so both problems disappeared. Jeremy had met the jump the offset was meant to cure in Java, some 20 years before.
+- **Layers.** With children painted over their parent, a carried card hid the hand. Claude gave the cursor a paint order of its own. Jeremy asked for something general: z for parents and children together, 0 at the top and FFFF at the bottom, depending on whether the parent is visible.
+
+### 5.3 What was decided
+- The mover holds the constrainer (Jeremy).
+- A parent is painted among its children, by z. `visible` hides only the actor itself (Jeremy), so a hidden parent is still a group. A type's `paint` therefore draws only itself.
+- The cursor stays visible while it carries something, replacing the decision of 21 Dec (3.3) to hide it.
+- Cursors are made from a set, which loads pictures, masks and hotspots together: Jeremy's idea of a loader for cursors, and Claude's that it load the whole set.
+- No checks in code that runs every frame: "its overkill every cycle counts".
+- Long calls have one argument to a line, as it "leaves room for comments": now in the shared style guide.
+
+### 5.4 What the checks said
+In DOSBox-X, the bounders matched a slow reference at 1,554 positions each, and Claude's throwaway test of the cursor, mover, layers and set passed all 84 checks. Jeremy on the card that hangs and wraps: "excellent pretty good 60fps". The mouse demo has not been reported on, and nothing here has been timed on the XT.
+
+**What it adds up to:** the cursor is finished in its simple form, and a card can be carried, though nothing yet decides what is picked up or where it lands. That needs clicks, and the drag and drop manager.
+
+**Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (1 Jan 2027); commits 35e1ed6, 08ba81d, 0892872, 9cb5364, 843fc5e, 594e1cb; CGALIB 461f14e; `claude/actorlib-notes.md`.
