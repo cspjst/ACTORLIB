@@ -15,6 +15,7 @@
 | &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
 | &nbsp;&nbsp;- glide mover | Planned | glides an actor from one point to another |
 | &nbsp;&nbsp;- mouse mover | Next | an actor follows the mouse |
+| &nbsp;&nbsp;- `newtonian_mover` | Planned | moves an actor by velocity and acceleration, such as gravity |
 | [`actor_t`](../src/ACTOR/actor.h) | **Written** | one thing on the stage |
 | `backdrop_manager_t` | Planned | what is behind every actor |
 | `card_pack_t` | Planned | a pack of playing cards |
@@ -29,15 +30,19 @@
 | &nbsp;&nbsp;- time of day | Planned | keeps the time |
 | `collision_detector` | Planned | interface: do two actors touch? |
 | &nbsp;&nbsp;- bounding box | Planned | compares the boxes round them |
+| `dice_t` | Planned | a many sided die, which tells its observers what it rolled |
 | `dirty_rectangle_manager` | Planned | redraws only what changed |
 | `drag_and_drop_manager_t` | Planned | drags an actor with the mouse, and drops it |
 | `drop_site_t` | Planned | accepts or refuses a dropped actor |
+| `event_publisher_t` | Planned | tells its watchers when something happens |
+| `event_watcher_t` | Planned | interface: hears about events, such as mouse up and down, or the app's own |
 | `image_handler_t` | Planned | interface: chooses the image an actor shows |
 | &nbsp;&nbsp;- `image_handler_flip` | Planned | two images, flipped on demand |
 | &nbsp;&nbsp;- `image_handler_single` | Planned | always the same image |
 | `image_manager_t` | Planned | holds and caches images |
 | label | Planned | an actor that shows text |
 | mouse events | Planned | tells subscribers what the mouse did |
+| `newtonian_collider` | Planned | holds a collision detector, and makes actors that touch bounce off each other |
 | `stage_t` | Planned | the core of a game or app |
 
 An *interface* is a struct with a function in it, which other types extend: see [Inheritance in plain C](inheritance.md).

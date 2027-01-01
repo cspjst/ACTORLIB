@@ -22,6 +22,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **README:** new description, gallery above the design, one column headed by its graphics mode, GIFs only.
 - **Root kept short:** scripts, clangd settings and `README.md.in` are in `src/` (see LIBFORGE's notes).
 - **New cards:** `stage_t` (the core game/app abstraction), `collision_detector` (a general interface; bounding box is one implementer), `dirty_rectangle_manager`, clock and `clock_watcher` (countdown and others implement it), label, and a ticking clock demo.
+- **More new cards:** `dice_t` (needs PRNGLIB), `event_publisher_t` and `event_watcher_t` (Jeremy: start them in ACTORLIB), `newtonian_mover`, and `newtonian_collider` (Jeremy: it holds a collision detector, it isn't one).
 - **Randomness became its own library,** PRNGLIB.
 - **Before a first release:** `ACTOR.lib` is built from `ACTOR/*.c` only, so it leaves out `GFX/gfx_cga.c`. Jeremy knows.
 - **Next:** still the mouse mover (Todo).
