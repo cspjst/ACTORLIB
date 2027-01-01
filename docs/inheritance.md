@@ -110,8 +110,9 @@ Two functions. `_init` fills in an object, and `_new` gets the memory for one fi
 
 ```c
 static void pet_init(pet_t* pet, const actor_ftable_t* ftable, const char* name) {
-    actor_init(&pet->base, ftable ? ftable : &PET_FTABLE);
-    pet->name = name;
+    if (!ftable) ftable = &PET_FTABLE;      // no table given: this is an ordinary pet, so use a pet's
+    actor_init(&pet->base, ftable);         // the parent sets up its part first, and keeps the table
+    pet->name = name;                       // then the pet sets up what it adds
 }
 
 static pet_t* pet_new(actor_composite_t* parent, const char* name) {
@@ -126,6 +127,14 @@ static pet_t* pet_new(actor_composite_t* parent, const char* name) {
 - `pet_init` fills in the actor part by calling `actor_init`, then adds its own.
 - It takes an `ftable` so that a *child* of pet can pass its own table. `NULL` means "I'm an ordinary pet".
 - `actor_component_set_parent` gives the pet to its parent, which will free it.
+
+You could use a cheeky ternary op like this if you wish, in place of the first two lines of `pet_init`:
+
+```c
+actor_init(&pet->base, ftable ? ftable : &PET_FTABLE);     // the table given, or a pet's if there is none
+```
+
+ACTORLIB's own `_init` functions do it this way.
 
 ## Again, one doll bigger
 

@@ -34,8 +34,9 @@ static const actor_ftable_t PET_FTABLE = {
 };
 
 static void pet_init(pet_t* pet, const actor_ftable_t* ftable, const char* name) {
-    actor_init(&pet->base, ftable ? ftable : &PET_FTABLE);
-    pet->name = name;
+    if (!ftable) ftable = &PET_FTABLE;      // no table given: this is an ordinary pet, so use a pet's
+    actor_init(&pet->base, ftable);         // the parent sets up its part first, and keeps the table
+    pet->name = name;                       // then the pet sets up what it adds
 }
 
 static pet_t* pet_new(actor_composite_t* parent, const char* name) {
