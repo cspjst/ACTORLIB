@@ -8,7 +8,7 @@
  © Jeremy Simon Thornton 2026 v @PROJECT_VERSION@
 ```
 # ACTORLIB
-C99/8086 library for actors on a stage: z-ordered, masked sprites with save-under, managed in groups.
+C99/8086 library for actors on a stage: a tree of masked sprites, where parents own their children, each type paints and updates itself, and shared movers move them.
 
 Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones, built with Open Watcom (large model).
 
@@ -25,10 +25,9 @@ Solid boxes are written; dashed boxes and lines are proposed, undecided or for l
 
 ## Gallery
 
-| | |
-|:---:|:---:|
-| ![The card circle: 52 faces and 6 backs round a grey dither, CGA 640 x 200](resources/gallery/card_circle.png) | ![The card circle being drawn, from DOSBox-X](resources/gallery/card_circle.gif) |
-| The card circle demo (DOSBox-X raw screenshot) | Drawing it (DOSBox-X video, as a GIF) |
+| Demo | CGA mode 6: 640 x 200, 2 colours |
+|:---|:---:|
+| **Card circle**: 52 faces and 6 backs round a grey dither | ![The card circle being drawn, CGA 640 x 200](resources/gallery/card_circle.gif) |
 
 ## Dependencies
 
