@@ -1,5 +1,18 @@
 # ELI5 - Inheritance in plain C
 
+## Where the ideas come from
+
+1. **Jeremy Thornton's own earlier work.** The actors and the stage began in earlier Java games code. The inheritance comes from [QUESTLIB](https://github.com/ifknot/QUESTLIB), a DOS text adventure library from 2025: its [`quest_composite.h`](https://github.com/ifknot/QUESTLIB/blob/main/src/QUEST/quest_composite.h) already puts the base struct first, and builds rooms, chests and items into a tree of parents and children. There, each object carries a tag saying what type it is.
+2. **The ftable, suggested by Claude.** ACTORLIB replaces the tag with a pointer to a table of the type's functions, the ftable, explained below. It is simpler, and rather elegant: code no longer asks "what type are you?" and then decides what to do. It just calls the function in the table, and a new type needs no changes to the library.
+3. **And others who got there first.** Neither trick is new, and these are good places to read more:
+   - *Design Patterns*, 1994, by Gamma, Helm, Johnson and Vlissides, the "Gang of Four": the Composite pattern, a tree where one thing and a group of things are treated alike
+   - C++ compilers, which build a table like this, the vtable, for every class with virtual functions
+   - GTK's GObject: inheritance in C, base struct first, with a table of functions for each type
+   - the Linux kernel's `file_operations`: a const table of function pointers, shared by every file of a kind
+   - Qt's QObject: a parent that owns its children and deletes them
+
+## The whole trick
+
 C has no classes, but ACTORLIB has inheritance. A cursor *is an* actor. A card will be one too. Here is the whole trick, explained with pets.
 
 It is two ideas, and neither is magic:
