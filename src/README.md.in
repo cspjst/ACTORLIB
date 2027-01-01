@@ -26,7 +26,8 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 
 ## Getting started
 
-[Run the demo, build it, and put your first actor on the screen](docs/getting-started.md).
+- [Getting started](docs/getting-started.md): run the demo, build it, and put your first actor on the screen
+- [Inheritance in plain C](docs/inheritance.md): how a cursor can be an actor, explained with pets
 
 ## Design
 
