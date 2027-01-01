@@ -100,3 +100,32 @@ The image handler, image manager and mover designs are Claude's sketches, still 
 **What it adds up to:** ACTORLIB has its first library code, a naming layer that costs nothing at run time, and a real demo running on it without naming the adapter. Above it, the shape of the actor is settled, while how it gets its image is sketched but not decided.
 
 **Sources:** Claude Code session in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (21 Dec 2026); commits 39b223b, 6bd8084, 49cdf4e, ad10cee, 30636ed, fbe9634, 89e8623; the Trello board https://trello.com/b/hCMGm98o/actorlib; `resources/actorlib-relationships.svg`.
+
+---
+
+## 4. The actor tree (27 Dec 2026 – 1 Jan 2027)
+
+### 4.1 The problem as it appeared
+Chapter 3 left the cast planned and only the graphics layer written. The first real type, a mouse cursor, was scaffolded on 27 Dec, and raised the questions the plan had left open: what is an actor in C, who owns what, and how does each type behave differently?
+
+### 4.2 What was considered
+- **Ownership.** Jeremy went back to QUESTLIB, the DOS text adventure library from 2025, whose `quest_composite.h` already had the base struct first and a tree of parents and children. An arena owned its objects. Jeremy wanted the parent to own its children, which "will self register", and knew that ruled the arena out.
+- **Overriding.** QUESTLIB tags each object with its type. Claude had recommended const function tables at the founding (1.2), and here they were taken up: first for teardown, so that a parent can free a child whose type it doesn't know, then for paint and update.
+- **Moving a child.** Add and remove no longer fitted once children registered themselves. Jeremy chose one call, `actor_component_set_parent`, as in Qt.
+- **Position.** Fixed point was tried first. FXPLIB's 10:6 stops at 511 and mode 6 is 640 wide, so `pos` became whole pixels, and fractions belong to whatever moves the actor.
+- **Movement.** Jeremy: "i like my virtual update and setting a move handler that can be shared". A mover is const and borrowed, and works from a count of frames. The orbit was the first: "the orbit is the parent its children are offset".
+
+### 4.3 What was decided
+- `actor_manager_t`, planned in chapter 3, is gone: the composite does its job, so a pile of cards is an actor that owns its cards.
+- The compile-time checks that `base` comes first were removed: "overkill".
+- Graphics gets demos, not correctness tests. Those are for libraries such as FXPLIB.
+- The cursor will follow the mouse through a mover, not its own update.
+- The function tables, `ops` until 1 Jan, are called `ftable`, Jeremy's choice over Claude's `vtable`.
+- Randomness, and before it fixed point, became libraries of their own: PRNGLIB and FXPLIB.
+
+### 4.4 What the XT said
+The cursor demo sways a stage, turns a ring under it and draws five masked cursors: 30 frames a second on Jeremy's XT. "thats a hell of a lot of animation for an ibm xt".
+
+**What it adds up to:** ACTORLIB has its core: a tree of actors that own, paint, update and move whatever is below them, and a first type built on it. On 1 Jan it also gained pages for newcomers, including one that explains the inheritance with pets, and a public list of what is written and planned (`docs/modules.md`). The stage, the cards and the mouse are still to come.
+
+**Sources:** Claude Code sessions in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-ACTORLIB/` (27 Dec 2026 to 1 Jan 2027); commits df73668, 4fc6a53, c49a36d, 7e0f205, f6d0760, 1076c0f, 04b00b7, bd582b6, 947a283, 4cb3473; https://github.com/ifknot/QUESTLIB; `claude/actorlib-notes.md`.

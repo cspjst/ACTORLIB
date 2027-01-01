@@ -39,7 +39,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **`actor_cursor_t` extends `actor_t`:**
   - `pos` is the hotspot (`dpos` was renamed `hotspot`);
   - its paint override blits at `actor_cursor_corner`, and it owns its two slices;
-  - `_update` and `_load_pbm` are still Jeremy's stubs.
+  - `_load_pbm` is still Jeremy's stub.
 - **The cursor demo:** a stage with a sway mover (the demo's own `sway_t`), a ring with the orbit, and 5 cursors, hotspots from `CURSORS.POS`, with a line for each step of preparing the assets. **30 frames a second on Jeremy's XT**, just over one retrace a frame. The benchmark runs for many seconds on an XT, which first looked like a crash.
 - **Jeremy's calls today:**
   - no base-is-first compile-time checks ("overkill"): removed everywhere;
@@ -52,7 +52,6 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
   - the mover card is now "a glide mover";
   - the card, pack and stack cards were updated to the actor tree.
 - **Loose ends:**
-  - `README.md.in`'s design diagram (`resources/actorlib-relationships.svg`) still shows actor managers and the 21 Dec plan. It needs redrawing for the composite tree.
   - Tests: Jeremy decided (1 Jan) that for graphics, users will be content with demos; correctness tests are for libraries like FXPLIB. So no test programs for the composite, actor or orbit; the demos show them working.
   - z is unused: painting goes by child order.
   - `gfx_cga.c` got its `@author` header (1 Jan), so the audit is clean for ACTORLIB.
