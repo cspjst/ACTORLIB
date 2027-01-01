@@ -18,8 +18,13 @@ static uint16_t stop_constrain(const actor_constrainer_t* constrainer, gfx_point
     return changed;
 }
 
-void actor_constrainer_stop_init(actor_constrainer_stop_t* stop, int16_t left, int16_t top, int16_t right,
-                                 int16_t bottom) {
+void actor_constrainer_stop_init(
+    actor_constrainer_stop_t* stop,
+    int16_t left,
+    int16_t top,
+    int16_t right,
+    int16_t bottom
+) {
     assert(stop && left <= right && top <= bottom);
     stop->base.constrain = stop_constrain;
     stop->left = left;

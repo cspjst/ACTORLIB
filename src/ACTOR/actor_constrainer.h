@@ -58,7 +58,12 @@ typedef struct {
  * a constrainer that keeps positions from left, top to right, bottom, those included
  * @warn left must not be more than right, nor top more than bottom (asserted)
  */
-void actor_constrainer_stop_init(actor_constrainer_stop_t* stop, int16_t left, int16_t top, int16_t right,
-                                 int16_t bottom);
+void actor_constrainer_stop_init(
+    actor_constrainer_stop_t* stop,
+    int16_t left,
+    int16_t top,
+    int16_t right,
+    int16_t bottom
+);
 
 #endif

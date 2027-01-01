@@ -12,9 +12,14 @@
 
 static void cursor_paint(actor_t* actor) {
     actor_cursor_simple_t* cursor = (actor_cursor_simple_t*)actor;
-    if (cursor->cursor && cursor->mask)
-        gfx_blit_draw_bound(cursor->cursor->blocks, cursor->mask->blocks, actor_cursor_simple_corner(cursor).u,
-                            cursor->cursor->width, cursor->cursor->height, gfx_bound_hang);
+    gfx_blit_draw_bound(
+        cursor->cursor->blocks,
+        cursor->mask->blocks,
+        actor_cursor_simple_corner(cursor).u,       // the hotspot lands on pos
+        cursor->cursor->width,
+        cursor->cursor->height,
+        gfx_bound_hang                              // near an edge, draw only what shows
+    );
 }
 
 static void cursor_deinit(actor_component_t* c) {
@@ -30,13 +35,13 @@ gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
     return corner;
 }
 
-void actor_cursor_simple_init(actor_cursor_simple_t* cursor, gfx_strip_t* strip, uint16_t pair, gfx_point_t hotspot) {
-    assert(cursor && strip);
+void actor_cursor_simple_init(actor_cursor_simple_t* cursor, const actor_cursor_set_t* set, uint16_t n) {
+    assert(cursor && set && n < set->count);
     actor_init(&cursor->base, &ACTOR_CURSOR_SIMPLE_FTABLE);
     cursor->base.z = ACTOR_Z_TOP;           // no parent yet, so nothing to put in order
-    cursor->cursor = gfx_strip_slice(strip, 2 * pair);
-    cursor->mask = gfx_strip_slice(strip, 2 * pair + 1);
-    cursor->hotspot = hotspot;
+    cursor->cursor = gfx_strip_slice(set->strip, 2 * n);
+    cursor->mask = gfx_strip_slice(set->strip, 2 * n + 1);
+    cursor->hotspot = set->hotspots[n];
 }
 
 void actor_cursor_simple_deinit(actor_cursor_simple_t* cursor) {
@@ -47,11 +52,10 @@ void actor_cursor_simple_deinit(actor_cursor_simple_t* cursor) {
     actor_deinit(&cursor->base);
 }
 
-actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, gfx_strip_t* strip, uint16_t pair,
-                                               gfx_point_t hotspot) {
+actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, const actor_cursor_set_t* set, uint16_t n) {
     actor_cursor_simple_t* cursor = malloc(sizeof(*cursor));
     if (!cursor) { errno = ENOMEM; goto error; }
-    actor_cursor_simple_init(cursor, strip, pair, hotspot);
+    actor_cursor_simple_init(cursor, set, n);
     if (!cursor->cursor || !cursor->mask) {
         actor_cursor_simple_deinit(cursor);
         free(cursor);
@@ -68,8 +72,4 @@ error:
 
 void actor_cursor_simple_free(actor_cursor_simple_t* cursor) {
     actor_free((actor_t*)cursor);
-}
-
-uint32_t actor_cursor_simple_load_pbm(const char* bitmap_path, const char* hotspot_path) {
-return 0;
 }
