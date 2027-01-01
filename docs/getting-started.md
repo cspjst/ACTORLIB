@@ -148,6 +148,7 @@ Free the actors before the strip, because the cursor is still using the strip's 
 
 ## Where next
 
+- [Inheritance in plain C](inheritance.md): how a cursor can be an actor, and how to make your own type
 - [`src/ACTOR/actor.h`](../src/ACTOR/actor.h): the actor, painting, updating, movers, and how to make your own type
 - [`src/ACTOR/actor_composite.h`](../src/ACTOR/actor_composite.h): parents and children
 - [`src/GFX/gfx.h`](../src/GFX/gfx.h): every graphics call, in one list
