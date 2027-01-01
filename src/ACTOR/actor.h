@@ -37,8 +37,13 @@
 typedef struct actor_t actor_t;
 
 /**
- * an actor's ftable extends the component's: deinit first, so the composite code still sees its own table
- * a type overrides paint or update by giving its own table, e.g.
+ * the function table for a type of actor: what makes a card paint as a card and a cursor as a cursor
+ * it has the component's table first, so the ownership tree finds deinit without knowing about painting
+ * + deinit, in base: release what the type owns, then call the parent type's deinit
+ * + paint: draw the actor at its pos, then call the parent type's paint, which paints the children on top
+ * + update: once a frame, whatever the type does over time, then call the parent type's update
+ * + make one static const table per type, in the order deinit, paint, update. Give your own function where the type
+ *   differs, and the parent type's where it doesn't; every slot must be filled, e.g.
  *  static const actor_ftable_t CARD_FTABLE = { { card_deinit }, card_paint, actor_base_update };
  */
 typedef struct {
@@ -48,15 +53,30 @@ typedef struct {
 } actor_ftable_t;
 
 /**
- * a move handler: each frame, through actor_base_update, it moves the actor it is set on, or that actor's children
- * a type extends it with its settings, base first, e.g. actor_orbit_t (actor_orbit.h)
- * @note const and borrowed: one mover can drive many actors, so it works out positions from the tick, a frame count
+ * a move handler: how an actor moves, kept apart from what it is, so any actor can be given any movement
+ * each frame actor_base_update calls move with the actor it is set on; it can move that actor, or its children
+ * + to make one, extend this with its settings, base first, and point base.move at your function: see
+ *   actor_orbit_t (actor_orbit.h). Set it with actor_set_mover
+ * + one mover can drive many actors, so it is const: work out each position from tick, a count of frames, rather
+ *   than keeping anything about one actor in the mover
+ * + move actors with actor_move_by or _to, so that their children go too
+ * @warn borrowed, not owned: keep the mover for as long as any actor uses it
  */
 typedef struct actor_mover_t actor_mover_t;
 struct actor_mover_t {
     void (*move)(const actor_mover_t* mover, actor_t* actor, uint16_t tick);
 };
 
+/**
+ * one thing on the stage: where it is, and how it moves. What it looks like is up to its type
+ * the base of every type you can see. A plain one draws nothing itself, but is useful as a group: give it children,
+ * then move, paint or free them all at once
+ * + to make a type of your own, put actor_t first in yours and name it base, then add what it needs, e.g. its art
+ * + pos is a place on the screen, not an offset from the parent
+ * + to move an actor use actor_move_by or _to: writing pos moves the actor but leaves its children behind
+ * + z and bounds are there for you to set and read: nothing in ACTORLIB uses them yet, and moving an actor does
+ *   not move its bounds
+ */
 struct actor_t {
     actor_composite_t base;     // an actor can hold actors: a pile holds its cards
     gfx_point_t pos;            // screen pixels
