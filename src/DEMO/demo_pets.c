@@ -18,7 +18,6 @@ static void pet_paint(actor_t* actor) {
     pet_t* pet = (pet_t*)actor;
     printf("%s is at %u, %u\n", pet->name, actor->pos.x, actor->pos.y);
     printf("  pet woof!\n");
-    actor_base_paint(actor);
 }
 
 static void pet_deinit(actor_component_t* component) {
@@ -43,7 +42,7 @@ static pet_t* pet_new(actor_composite_t* parent, const char* name) {
     pet_t* pet = malloc(sizeof(*pet));
     if (!pet) return NULL;
     pet_init(pet, NULL, name);
-    actor_component_set_parent((actor_component_t*)pet, parent);
+    actor_set_parent((actor_t*)pet, parent);
     return pet;
 }
 
@@ -67,7 +66,7 @@ static puppy_t* puppy_new(actor_composite_t* parent, const char* name, uint16_t 
     if (!puppy) return NULL;
     pet_init(&puppy->base, &PUPPY_FTABLE, name);
     puppy->woofs = woofs;
-    actor_component_set_parent((actor_component_t*)puppy, parent);
+    actor_set_parent((actor_t*)puppy, parent);
     return puppy;
 }
 

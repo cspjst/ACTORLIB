@@ -66,20 +66,49 @@ A cursor covers dozens of pixels, but you can only point at one. For a hand it i
 ACTORLIB's trick is that **the cursor's position is its hotspot**. Put the cursor at 100, 50 and the fingertip is at 100, 50. The picture is drawn up and to the left to make that true:
 
 ```c
-uint32_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
-    return GFX_POINT(cursor->base.pos.x - cursor->hotspot.x, cursor->base.pos.y - cursor->hotspot.y);
+gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
+    gfx_point_t corner;
+    corner.x = cursor->base.pos.x - cursor->hotspot.x;
+    corner.y = cursor->base.pos.y - cursor->hotspot.y;
+    return corner;
 }
 ```
 
 So the rest of your program can forget about hotspots. Where the cursor is, is where it points.
 
-## Following the mouse (to come)
+## Following the mouse
 
-The cursor has no mouse code in it. A **mover** will do that job: once a frame it asks the driver where the mouse is, and moves its actor there. Give it to the cursor and the cursor follows the mouse. Give it to a playing card and the card does.
+The cursor has no mouse code in it. A **mover** does that job. [`actor_mover_mouse_t`](../src/ACTOR/actor_mover_mouse.h) asks the driver where the mouse is once a frame, and moves its actor there. Give it to the cursor and the cursor follows the mouse:
 
-## Carrying something (to come)
+```c
+actor_mover_mouse_t mouse;
+actor_mover_mouse_init(&mouse, NULL);
+actor_set_mover(&cursor->base, &mouse.base);
+```
 
-Pick up a card by its corner and it should stay held by its corner. Move it straight to the mouse's position and it jumps instead. The cure is to remember where you took hold of it.
+From then on `actor_update` does the rest. The `NULL` is where a [constrainer](../src/ACTOR/actor_constrainer.h) can go, to keep the cursor inside part of the screen.
+
+Reset the driver with `mouse_reset_get_installed_flag` after you set the graphics mode, so that it knows the size of the screen.
+
+`src/DEMO/demo_mouse.c` is a whole program that does this.
+
+## At the edges
+
+The fingertip can point at any pixel, even one in a corner. The rest of the hand then hangs off the edge, and the cursor draws only the part that shows. Save what is under it in the same way, with `gfx_block_copy_bound` and `gfx_bound_hang`.
+
+## Carrying something
+
+To pick a card up, make it the cursor's child:
+
+```c
+actor_set_parent(card, (actor_composite_t*)cursor);
+```
+
+An actor's children move when it does, by the same amount. So the card stays held by whichever part you took hold of, and doesn't jump. The cursor is in the top layer, `ACTOR_Z_TOP`, so the hand is painted over what it carries.
+
+To put the card down, give it another parent.
+
+Deciding what to pick up, and where it may be dropped, is the job of a drag and drop manager, which is still to come.
 
 ## Clicks (to come)
 

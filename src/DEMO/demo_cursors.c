@@ -100,7 +100,7 @@ static void bench(actor_t* stage, actor_cursor_simple_t** cursors) {
     for (uint16_t k = 0; k < DEMO_BENCH_TURNS; ++k)
         for (uint16_t t = 0; t < 256; ++t) {
             actor_update(stage, t);
-            sum += actor_cursor_simple_corner(cursors[t % DEMO_PAIRS]);
+            sum += actor_cursor_simple_corner(cursors[t % DEMO_PAIRS]).u;
         }
     bios_read_system_clock(&t1);
     uint32_t tenths = (t1 - t0) * 549250UL / n;     // a tick is 54,925 us: tenths of a us per position
@@ -114,7 +114,7 @@ static void bench(actor_t* stage, actor_cursor_simple_t** cursors) {
 // the saves are all taken before any paint, so each holds clean background and the restores can go in any order
 static void orbit(actor_t* stage, actor_cursor_simple_t** cursors, uint16_t cutoff, uint32_t* frames) {
     char saves[DEMO_PAIRS][DEMO_SAVE_BYTES];
-    uint32_t at[DEMO_PAIRS];
+    gfx_point_t at[DEMO_PAIRS];
     uint16_t cw = cursors[0]->cursor->width;
     uint16_t ch = cursors[0]->cursor->height;
     uint16_t top = GFX_SCREEN_HEIGHT / 2 - DEMO_R - ch - 1;     // every row a cursor can cover, old or new,
@@ -127,11 +127,11 @@ static void orbit(actor_t* stage, actor_cursor_simple_t** cursors, uint16_t cuto
         actor_update(stage, tick);
         gfx_sync_area(top, bottom, cutoff);
         if (drawn) {                                        // nothing to restore before the first frame
-            for (uint16_t i = 0; i < DEMO_PAIRS; ++i) gfx_block_paste(saves[i], at[i], cw, ch);
+            for (uint16_t i = 0; i < DEMO_PAIRS; ++i) gfx_block_paste(saves[i], at[i].u, cw, ch);
         }
         for (uint16_t i = 0; i < DEMO_PAIRS; ++i) {
             at[i] = actor_cursor_simple_corner(cursors[i]);
-            gfx_block_copy(saves[i], at[i], cw, ch);
+            gfx_block_copy(saves[i], at[i].u, cw, ch);
         }
         actor_paint(stage);
         drawn = 1;

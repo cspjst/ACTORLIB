@@ -19,7 +19,7 @@
 | [`actor_mover_t`](../src/ACTOR/actor.h) | **Written** | interface: how an actor moves |
 | &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
 | &nbsp;&nbsp;- glide mover | Planned | glides an actor from one point to another |
-| &nbsp;&nbsp;- mouse mover | Next | an actor follows the mouse |
+| &nbsp;&nbsp;- [`actor_mover_mouse_t`](../src/ACTOR/actor_mover_mouse.h) | **Written** | an actor, the cursor, follows the mouse |
 | &nbsp;&nbsp;- `newtonian_mover` | Planned | moves an actor by velocity and acceleration, such as gravity |
 | [`actor_t`](../src/ACTOR/actor.h) | **Written** | one thing on the stage |
 | `backdrop_manager_t` | Planned | what is behind every actor |

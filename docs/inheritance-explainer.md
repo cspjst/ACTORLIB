@@ -67,7 +67,6 @@ static void pet_paint(actor_t* actor) {
     pet_t* pet = (pet_t*)actor;
     printf("%s is at %u, %u\n", pet->name, actor->pos.x, actor->pos.y);
     printf("  pet woof!\n");
-    actor_base_paint(actor);
 }
 
 static void pet_deinit(actor_component_t* component) {
@@ -106,7 +105,7 @@ Why does `pet_deinit` have braces of its own? It's the dolls again. The actor's 
 ```c
 typedef struct {
     actor_component_ftable_t base;                      // { deinit }, called when the actor is freed
-    void (*paint)(actor_t* actor);                      // called by actor_paint
+    void (*paint)(actor_t* actor);                      // called by actor_paint, if visible
     void (*update)(actor_t* actor, uint16_t tick);      // called by actor_update
 } actor_ftable_t;
 ```
@@ -115,7 +114,7 @@ The smaller table holds only `deinit`. The code that looks after parents and chi
 
 Two things to notice in the functions:
 - **They are handed a pointer to a parent type, and turn it back into a `pet_t*`.** That is safe here, because only pets, and types made from pet, use this function.
-- **They finish by calling the parent's version,** `actor_base_paint` and `actor_deinit`. In C++ or Java you would say "call super". Do your own bit, then let your parent do theirs.
+- **`pet_deinit` finishes by calling the parent's version,** `actor_deinit`. In C++ or Java you would say "call super". Do your own bit, then let your parent do theirs. `pet_paint` doesn't need to, because a plain actor has no picture.
 
 ## Making one
 
@@ -132,14 +131,14 @@ static pet_t* pet_new(actor_composite_t* parent, const char* name) {
     pet_t* pet = malloc(sizeof(*pet));
     if (!pet) return NULL;
     pet_init(pet, NULL, name);
-    actor_component_set_parent((actor_component_t*)pet, parent);
+    actor_set_parent((actor_t*)pet, parent);
     return pet;
 }
 ```
 
 - `pet_init` fills in the actor part by calling `actor_init`, then adds its own.
 - It takes an `ftable` so that a *child* of pet can pass its own table. `NULL` means "I'm an ordinary pet".
-- `actor_component_set_parent` gives the pet to its parent, which will free it.
+- `actor_set_parent` gives the pet to its parent, which will free it.
 
 You could use a cheeky ternary op like this if you wish, in place of the first two lines of `pet_init`:
 
@@ -172,7 +171,7 @@ static puppy_t* puppy_new(actor_composite_t* parent, const char* name, uint16_t 
     if (!puppy) return NULL;
     pet_init(&puppy->base, &PUPPY_FTABLE, name);
     puppy->woofs = woofs;
-    actor_component_set_parent((actor_component_t*)puppy, parent);
+    actor_set_parent((actor_t*)puppy, parent);
     return puppy;
 }
 ```
@@ -222,7 +221,7 @@ To run it, call `demo_pets();` from `src/main.c`, as in [Getting started](gettin
 | vtable | the ftable, `PET_FTABLE` |
 | the hidden vtable pointer | `ftable`, not hidden, set by `_init` |
 | `override` | put your function in your table |
-| `actor::paint()` | `actor_base_paint(actor)` |
+| `pet::paint()` | `pet_paint(actor)`, as in `puppy_paint` |
 | constructor, `new` | `pet_init`, `pet_new` |
 | virtual destructor, `delete` | `pet_deinit`, `actor_free` |
 
@@ -232,16 +231,16 @@ C++ writes all this for you. Here you can see every piece, and what each one cos
 
 1. **`base` goes first.** Put anything before it and every cast is wrong. The compiler won't tell you.
 2. **Call through the table.** Use `actor_paint(actor)`, never `pet_paint(actor)`, unless you are a child calling your parent's.
-3. **Call the parent's version too.** Forget it in paint and your children don't show. Forget it in deinit and they are never freed.
+3. **Call the parent's version too, always in deinit.** Forget it there and your children are never freed. In paint, call it if you want the parent's picture as well as yours. Don't paint your children: `actor_paint` does that, each in its layer.
 4. **Free with `actor_free`, never `free`.** Only `actor_free` calls the type's deinit.
 5. **Casting up is always safe; casting down is a promise.** A puppy is always an actor. An actor is only a puppy if you know it is.
 
 ## To make your own type
 
 1. A struct with its parent's struct first, named `base`.
-2. The functions you want to change, each calling the parent's version.
+2. The functions you want to change, calling the parent's version where you need it.
 3. A `static const actor_ftable_t` table: yours where you changed something, the parent's where you didn't.
 4. `_init`: call the parent's init with your table, then set your own members.
-5. `_new`: `malloc`, `_init`, then `actor_component_set_parent`.
+5. `_new`: `malloc`, `_init`, then `actor_set_parent`.
 
 For a real one that draws, read [`actor_cursor_simple.c`](../src/ACTOR/actor_cursor_simple.c). It is these five steps and little else.

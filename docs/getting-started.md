@@ -97,13 +97,13 @@ old_mode = gfx_enter();
 gfx_fill_rows(0xFFFF, 0xFFFF);
 actor_update(stage, tick);
 at = actor_cursor_simple_corner(cursor);
-gfx_block_copy(under, at, CELL_WIDTH, CELL_HEIGHT);
+gfx_block_copy(under, at.u, CELL_WIDTH, CELL_HEIGHT);
 while (!kbhit()) {
     actor_update(stage, tick++);
     gfx_sync();
-    gfx_block_paste(under, at, CELL_WIDTH, CELL_HEIGHT);
+    gfx_block_paste(under, at.u, CELL_WIDTH, CELL_HEIGHT);
     at = actor_cursor_simple_corner(cursor);
-    gfx_block_copy(under, at, CELL_WIDTH, CELL_HEIGHT);
+    gfx_block_copy(under, at.u, CELL_WIDTH, CELL_HEIGHT);
     actor_paint(stage);
 }
 getch();
