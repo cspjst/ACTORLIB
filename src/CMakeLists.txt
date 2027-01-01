@@ -14,7 +14,7 @@ add_compile_options(
     -zp1        # 1-byte struct packing (structs are filled from asm)
     -ox         # Full optimisation (note: implies -s, no stack checks)
     -os         # Favour size
-    -d2         # Full debug info
+    -d1         # Line numbers for the debugger; -d2, full debug info, turns the optimiser off
     -w2         # Warning level 2
     -zq         # Quiet
 )
