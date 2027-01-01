@@ -23,7 +23,9 @@ Watch for:
 - 21 Dec's "x in steps of 2" for dragging needs the step constrainer, which isn't written; the mouse mover takes a constrainer;
 - `CARDPACK.PBM`: cells 40 x 40, faces 0 to 51, mask 53, backs 54 to 59.
 
-Waiting on the XT (the spare room first: https://trello.com/c/1HMuWSyo): the mouse demo, `TEST.exe` in `bin`, needs `img/CURSORS.PBM` and `.POS` beside it. The keyboard handler, the mouse ring and drawing off the edges have never run on real hardware. Jeremy has clicked through the ring ("clicks work"); the fist with a real mouse is not reported yet.
+**`dos/` (Jeremy, 1 Jan)** is ready to copy to a CF card: `BIN` has each demo as its own program (`HAND` is demo_mouse, `ORBIT` demo_cursors, then `CIRCLE`, `FIRST`, `EVENTS`, `PETS`), and `IMG` a copy of `img/`. They are built by hand, by pointing `main.c` at each demo in a scratch copy: rebuild them, and copy the art again, when either changes. Run them from inside `BIN`. Jeremy's XT has a VGA card at present: mode 6 then runs at 70 Hz, so 70 frames a second is the most to expect, and 60 on a CGA.
+
+Waiting on the XT (the spare room is cleared and it is on, 1 Jan; its first run stopped at a missing `CURSORS.POS`): `HAND`, then the others. The keyboard handler, the mouse ring and drawing off the edges have never run on real hardware. Jeremy has clicked through the ring ("clicks work"); the fist with a real mouse is not reported yet.
 
 ## Audit (24 Dec 2026)
 
