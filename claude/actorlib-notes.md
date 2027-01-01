@@ -25,7 +25,14 @@ Watch for:
 
 **`dos/` (Jeremy, 1 Jan)** is ready to copy to a CF card: `BIN` has each demo as its own program (`HAND` is demo_mouse, `ORBIT` demo_cursors, then `CIRCLE`, `FIRST`, `EVENTS`, `PETS`), and `IMG` a copy of `img/`. They are built by hand, by pointing `main.c` at each demo in a scratch copy: rebuild them, and copy the art again, when either changes. Run them from inside `BIN`. Jeremy's XT has a VGA card at present: mode 6 then runs at 70 Hz, so 70 frames a second is the most to expect, and 60 on a CGA.
 
-Waiting on the XT (the spare room is cleared and it is on, 1 Jan; its first run stopped at a missing `CURSORS.POS`): `HAND`, then the others. The keyboard handler, the mouse ring and drawing off the edges have never run on real hardware. Jeremy has clicked through the ring ("clicks work"); the fist with a real mouse is not reported yet.
+**On the XT, VGA card (Jeremy, 1 Jan, late):**
+- `HAND`: 68 to 69 frames a second. The hand "submarines" in the top left, in the upper fifth or so, lines 0 to 40. So a redraw takes about 3.7 ms, not the 0.7 Claude had guessed.
+- `FIRST`: smooth. It waits the same way, but its hand never goes above line 39.
+- `ORBIT`: 81,920 positions in 3,069 ticks, 2,057.6 us each; 538 frames in 452 ticks, 21 a second, the pause before leaving included. So moving five cursors takes 10.3 ms of a 14.3 ms refresh. Probably 3 refreshes a frame (23); under 28.6 ms in all it would jump to 35. Worth finding out where 2 ms a position goes, and where HAND's 3.7 ms goes, before dragging cards.
+
+**The cure (Claude, at Jeremy's request):** `demo_mouse` chases the beam near the top, above line 40 on a CGA and 60 on a VGA. CGALIB 0.4.0 has `cga_sync_vga_init` and `cga_sync_area_vga`, which wait by the timer chip, as a VGA's lines are too quick for an XT to count. Checked in DOSBox-X only. To try: the new `HAND`, on the VGA and then a CGA card. Claude expects the old `HAND` to sink on a CGA too, in about the top tenth. `ORBIT` doesn't use the VGA wait.
+
+In tests, DOSBox-X's `autotype` now and then loses a key, in a program with none of our code too: repeat a run that sticks before blaming the program.
 
 ## Audit (24 Dec 2026)
 
