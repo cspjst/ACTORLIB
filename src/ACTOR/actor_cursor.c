@@ -22,7 +22,7 @@ static void cursor_deinit(actor_component_t* c) {
     actor_cursor_deinit((actor_cursor_t*)c);
 }
 
-static const actor_ops_t ACTOR_CURSOR_OPS = { { cursor_deinit }, cursor_paint, actor_base_update };
+static const actor_ftable_t ACTOR_CURSOR_FTABLE = { { cursor_deinit }, cursor_paint, actor_base_update };
 
 uint32_t actor_cursor_corner(const actor_cursor_t* cursor) {
     return GFX_POINT(cursor->base.pos.x - cursor->hotspot.x, cursor->base.pos.y - cursor->hotspot.y);
@@ -30,7 +30,7 @@ uint32_t actor_cursor_corner(const actor_cursor_t* cursor) {
 
 void actor_cursor_init(actor_cursor_t* cursor, gfx_strip_t* strip, uint16_t pair, gfx_point_t hotspot) {
     assert(cursor && strip);
-    actor_init(&cursor->base, &ACTOR_CURSOR_OPS);
+    actor_init(&cursor->base, &ACTOR_CURSOR_FTABLE);
     cursor->cursor = gfx_strip_slice(strip, 2 * pair);
     cursor->mask = gfx_strip_slice(strip, 2 * pair + 1);
     cursor->hotspot = hotspot;

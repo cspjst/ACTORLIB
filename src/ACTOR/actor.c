@@ -15,7 +15,7 @@ static void actor_deinit_op(actor_component_t* c) {
     actor_deinit((actor_t*)c);
 }
 
-static const actor_ops_t ACTOR_OPS_DEFAULT = { { actor_deinit_op }, actor_base_paint, actor_base_update };
+static const actor_ftable_t ACTOR_FTABLE_DEFAULT = { { actor_deinit_op }, actor_base_paint, actor_base_update };
 static const gfx_rect_t NO_BOUNDS;            // all zero: Watcom has no compound literal for this union
 
 void actor_base_paint(actor_t* actor) {
@@ -49,9 +49,9 @@ void actor_move_to(actor_t* actor, int16_t x, int16_t y) {
     actor_move_by(actor, x - (int16_t)actor->pos.x, y - (int16_t)actor->pos.y);
 }
 
-void actor_init(actor_t* actor, const actor_ops_t* ops) {
+void actor_init(actor_t* actor, const actor_ftable_t* ftable) {
     assert(actor);
-    actor_composite_init(&actor->base, (const actor_component_ops_t*)(ops ? ops : &ACTOR_OPS_DEFAULT));
+    actor_composite_init(&actor->base, (const actor_component_ftable_t*)(ftable ? ftable : &ACTOR_FTABLE_DEFAULT));
     actor->pos.u = 0;
     actor->mover = NULL;
     actor->z = 0;

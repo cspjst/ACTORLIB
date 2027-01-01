@@ -27,10 +27,14 @@ static void pet_deinit(actor_component_t* component) {
     actor_deinit((actor_t*)component);
 }
 
-static const actor_ops_t PET_OPS = { { pet_deinit }, pet_paint, actor_base_update };
+static const actor_ftable_t PET_FTABLE = {
+    { pet_deinit },         // deinit: a pet's own
+    pet_paint,              // paint: a pet's own
+    actor_base_update       // update: inherited from actor
+};
 
-static void pet_init(pet_t* pet, const actor_ops_t* ops, const char* name) {
-    actor_init(&pet->base, ops ? ops : &PET_OPS);
+static void pet_init(pet_t* pet, const actor_ftable_t* ftable, const char* name) {
+    actor_init(&pet->base, ftable ? ftable : &PET_FTABLE);
     pet->name = name;
 }
 
@@ -55,12 +59,12 @@ static void puppy_paint(actor_t* actor) {
     for (uint16_t i = 0; i < puppy->woofs; ++i) printf("  puppy woof!\n");
 }
 
-static const actor_ops_t PUPPY_OPS = { { pet_deinit }, puppy_paint, actor_base_update };
+static const actor_ftable_t PUPPY_FTABLE = { { pet_deinit }, puppy_paint, actor_base_update };
 
 static puppy_t* puppy_new(actor_composite_t* parent, const char* name, uint16_t woofs) {
     puppy_t* puppy = malloc(sizeof(*puppy));
     if (!puppy) return NULL;
-    pet_init(&puppy->base, &PUPPY_OPS, name);
+    pet_init(&puppy->base, &PUPPY_FTABLE, name);
     puppy->woofs = woofs;
     actor_component_set_parent((actor_component_t*)puppy, parent);
     return puppy;

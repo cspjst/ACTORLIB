@@ -12,15 +12,15 @@
  * + update is virtual, once a frame: the default, actor_base_update, runs the actor's mover, if it has one, then
  *   updates the children; a mover is borrowed and can be shared, so it works from the tick, not from state it steps
  * + moving an actor moves its children with it: actor_move_by / _to
- * + a type extends actor_t, and its ops table extends actor_ops_t, each with its base first
+ * + a type extends actor_t, and its ftable extends actor_ftable_t, each with its base first
  * + errors: _new returns NULL and sets errno
  * @warn an actor's children must be actors: actor_base_paint calls each one's paint
  * @note a type, e.g. a card:
  *  typedef struct { actor_t base; gfx_slice_t* face; } card_t;
  *  card_paint(a):   blit the face at a->pos.u, then actor_base_paint(a) for any children
  *  card_deinit(c):  release what a card owns, then actor_deinit((actor_t*)c)
- *  static const actor_ops_t CARD_OPS = { { card_deinit }, card_paint, actor_base_update };
- *  card_init(c):    actor_init(&c->base, &CARD_OPS), then the card's own fields
+ *  static const actor_ftable_t CARD_FTABLE = { { card_deinit }, card_paint, actor_base_update };
+ *  card_init(c):    actor_init(&c->base, &CARD_FTABLE), then the card's own fields
  *  card_new(parent): malloc, card_init, then actor_component_set_parent((actor_component_t*)c, parent)
  *  card_free(c):    actor_free((actor_t*)c)
  */
@@ -37,15 +37,15 @@
 typedef struct actor_t actor_t;
 
 /**
- * an actor's ops extend the component's: deinit first, so the composite code still sees its own table
+ * an actor's ftable extends the component's: deinit first, so the composite code still sees its own table
  * a type overrides paint or update by giving its own table, e.g.
- *  static const actor_ops_t CARD_OPS = { { card_deinit }, card_paint, actor_base_update };
+ *  static const actor_ftable_t CARD_FTABLE = { { card_deinit }, card_paint, actor_base_update };
  */
 typedef struct {
-    actor_component_ops_t base;
+    actor_component_ftable_t base;
     void (*paint)(actor_t* actor);
     void (*update)(actor_t* actor, uint16_t tick);
-} actor_ops_t;
+} actor_ftable_t;
 
 /**
  * a move handler: each frame, through actor_base_update, it moves the actor it is set on, or that actor's children
@@ -65,14 +65,14 @@ struct actor_t {
     const actor_mover_t* mover; // borrowed, maybe shared; NULL for none
 };
 
-// an actor's ops table: base.base.ops points at an actor_ops_t
-#define ACTOR_OPS(a)    ((const actor_ops_t*)(a)->base.base.ops)
+// an actor's ftable: base.base.ftable points at an actor_ftable_t
+#define ACTOR_FTABLE(a)    ((const actor_ftable_t*)(a)->base.base.ftable)
 
 /**
  * paint actor, through its type's paint: the virtual call
  */
 static inline void actor_paint(actor_t* actor) {
-    ACTOR_OPS(actor)->paint(actor);
+    ACTOR_FTABLE(actor)->paint(actor);
 }
 
 /**
@@ -86,7 +86,7 @@ void actor_base_paint(actor_t* actor);
  * @note call it once a frame on the root, with a tick that counts the frames
  */
 static inline void actor_update(actor_t* actor, uint16_t tick) {
-    ACTOR_OPS(actor)->update(actor, tick);
+    ACTOR_FTABLE(actor)->update(actor, tick);
 }
 
 /**
@@ -112,10 +112,10 @@ void actor_move_to(actor_t* actor, int16_t x, int16_t y);
 
 /**
  * an actor at 0, 0, z 0, with empty bounds and no children, unregistered
- * NULL ops gives the plain actor's: actor_deinit, actor_base_paint and actor_base_update; no mover
- * @note a type that extends actor_t passes its own actor_ops_t
+ * NULL ftable gives the plain actor's: actor_deinit, actor_base_paint and actor_base_update; no mover
+ * @note a type that extends actor_t passes its own actor_ftable_t
  */
-void actor_init(actor_t* actor, const actor_ops_t* ops);
+void actor_init(actor_t* actor, const actor_ftable_t* ftable);
 
 /**
  * the plain actor owns nothing of its own, so this frees its children, as actor_composite_deinit

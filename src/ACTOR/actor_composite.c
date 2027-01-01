@@ -15,8 +15,8 @@ static void composite_deinit_op(actor_component_t* c) {
     actor_composite_deinit((actor_composite_t*)c);
 }
 
-static const actor_component_ops_t ACTOR_COMPONENT_OPS = { actor_component_deinit };
-static const actor_component_ops_t ACTOR_COMPOSITE_OPS = { composite_deinit_op };
+static const actor_component_ftable_t ACTOR_COMPONENT_FTABLE = { actor_component_deinit };
+static const actor_component_ftable_t ACTOR_COMPOSITE_FTABLE = { composite_deinit_op };
 
 // take child out of its parent's children, keeping the others' order: they are drawn in it
 static void unparent(actor_component_t* child) {
@@ -25,15 +25,15 @@ static void unparent(actor_component_t* child) {
     child->parent = NULL;
 }
 
-void actor_component_init(actor_component_t* c, const actor_component_ops_t* ops) {
+void actor_component_init(actor_component_t* c, const actor_component_ftable_t* ftable) {
     assert(c);
-    c->ops = ops ? ops : &ACTOR_COMPONENT_OPS;
+    c->ftable = ftable ? ftable : &ACTOR_COMPONENT_FTABLE;
     c->parent = NULL;
 }
 
 void actor_component_deinit(actor_component_t* c) {
     assert(c && !c->parent);
-    c->ops = NULL;                          // a second deinit, or a call through ops, now fails at once
+    c->ftable = NULL;                       // a second deinit, or a call through ftable, now fails at once
 }
 
 actor_component_t* actor_component_new(actor_composite_t* parent) {
@@ -51,13 +51,13 @@ error:
 void actor_component_free(actor_component_t* c) {
     if (!c) return;
     if (c->parent) unparent(c);             // freed on its own: off its parent first
-    c->ops->deinit(c);
+    c->ftable->deinit(c);
     free(c);
 }
 
-void actor_composite_init(actor_composite_t* c, const actor_component_ops_t* ops) {
+void actor_composite_init(actor_composite_t* c, const actor_component_ftable_t* ftable) {
     assert(c);
-    actor_component_init(&c->base, ops ? ops : &ACTOR_COMPOSITE_OPS);
+    actor_component_init(&c->base, ftable ? ftable : &ACTOR_COMPOSITE_FTABLE);
     c->children.at = NULL;
     c->children.size = c->children.capacity = 0;
 }
