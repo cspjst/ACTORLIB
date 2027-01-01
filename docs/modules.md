@@ -1,0 +1,43 @@
+# ACTORLIB's modules
+
+> **This is a working document.** It lists what is written and what is planned, and it changes as ACTORLIB does. Names and ideas for anything not yet written may change, or be dropped.
+
+- **Written**: in the library now. The link goes to its header, which explains how to use it.
+- **Next**: the next to be written.
+- **Planned**: an idea with its design still open.
+
+| Module | Status | What it is |
+|---|---|---|
+| [`actor_component_t`](../src/ACTOR/actor_composite.h) | **Written** | anything that can be in the ownership tree |
+| [`actor_composite_t`](../src/ACTOR/actor_composite.h) | **Written** | a component that has children, and owns them |
+| [`actor_cursor_t`](../src/ACTOR/actor_cursor.h) | **Written** | a mouse cursor: a masked image and its hotspot |
+| [`actor_mover_t`](../src/ACTOR/actor.h) | **Written** | interface: how an actor moves |
+| &nbsp;&nbsp;- [`actor_orbit_t`](../src/ACTOR/actor_orbit.h) | **Written** | turns an actor's children round it |
+| &nbsp;&nbsp;- glide mover | Planned | glides an actor from one point to another |
+| &nbsp;&nbsp;- mouse mover | Next | an actor follows the mouse |
+| [`actor_t`](../src/ACTOR/actor.h) | **Written** | one thing on the stage |
+| `backdrop_manager_t` | Planned | what is behind every actor |
+| `card_pack_t` | Planned | a pack of playing cards |
+| `card_stack_t` | Planned | a stack of cards on the playing surface |
+| `card_t` | Planned | a playing card |
+| clock | Planned | gives out regular pulses |
+| `clock_watcher` | Planned | interface: does something with the clock's pulses |
+| &nbsp;&nbsp;- alarm | Planned | goes off at a set time |
+| &nbsp;&nbsp;- blinker | Planned | switches something on and off |
+| &nbsp;&nbsp;- countdown | Planned | counts down to nothing |
+| &nbsp;&nbsp;- stopwatch | Planned | counts up from nothing |
+| &nbsp;&nbsp;- time of day | Planned | keeps the time |
+| `collision_detector` | Planned | interface: do two actors touch? |
+| &nbsp;&nbsp;- bounding box | Planned | compares the boxes round them |
+| `dirty_rectangle_manager` | Planned | redraws only what changed |
+| `drag_and_drop_manager_t` | Planned | drags an actor with the mouse, and drops it |
+| `drop_site_t` | Planned | accepts or refuses a dropped actor |
+| `image_handler_t` | Planned | interface: chooses the image an actor shows |
+| &nbsp;&nbsp;- `image_handler_flip` | Planned | two images, flipped on demand |
+| &nbsp;&nbsp;- `image_handler_single` | Planned | always the same image |
+| `image_manager_t` | Planned | holds and caches images |
+| label | Planned | an actor that shows text |
+| mouse events | Planned | tells subscribers what the mouse did |
+| `stage_t` | Planned | the core of a game or app |
+
+An *interface* is a struct with a function in it, which other types extend: see [Inheritance in plain C](inheritance.md).

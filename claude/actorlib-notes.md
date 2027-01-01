@@ -18,7 +18,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 
 ## Handover (1 Jan 2027, later): docs, and the plan on Trello
 
-- **`docs/`** holds pages reached from the README, for retro programmers who know C and DOS (Jeremy chose a folder over the GitHub wiki). `docs/getting-started.md` is the first. It walks through `src/DEMO/demo_first.c`: keep the two the same. `docs/inheritance.md` explains the inheritance model simply, with pets, from `src/DEMO/demo_pets.c`: same rule. Other pages suggested: actors, movers, graphics.
+- **`docs/`** holds pages reached from the README, for retro programmers who know C and DOS (Jeremy chose a folder over the GitHub wiki). `docs/getting-started.md` is the first. It walks through `src/DEMO/demo_first.c`: keep the two the same. `docs/inheritance.md` explains the inheritance model simply, with pets, from `src/DEMO/demo_pets.c`: same rule. `docs/modules.md` is the list of modules, written and planned, and a working document: **Trello mirrors it**. Every module has a card (the clock watchers share the clock's), and its status follows the card's list: Done is Written, Todo is Next, Backlog is Planned. Change both together. Trello links stay off the page, as the board is private. Other pages suggested: actors, movers, graphics.
 - **README:** new description, gallery above the design, one column headed by its graphics mode, GIFs only.
 - **Root kept short:** scripts, clangd settings and `README.md.in` are in `src/` (see LIBFORGE's notes).
 - **New cards:** `stage_t` (the core game/app abstraction), `collision_detector` (a general interface; bounding box is one implementer), `dirty_rectangle_manager`, clock and `clock_watcher` (countdown and others implement it), label, and a ticking clock demo.

@@ -105,9 +105,9 @@ Why does `pet_deinit` have braces of its own? It's the dolls again. The actor's 
 
 ```c
 typedef struct {
-    actor_component_ftable_t base;
-    void (*paint)(actor_t* actor);
-    void (*update)(actor_t* actor, uint16_t tick);
+    actor_component_ftable_t base;                      // { deinit }, called when the actor is freed
+    void (*paint)(actor_t* actor);                      // called by actor_paint
+    void (*update)(actor_t* actor, uint16_t tick);      // called by actor_update
 } actor_ftable_t;
 ```
 
