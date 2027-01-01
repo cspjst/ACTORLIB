@@ -18,6 +18,7 @@
 | [`actor_cursor_set_t`](../src/ACTOR/actor_cursor_set.h) | **Written** | the art for cursors: images, masks and hotspots, loaded together |
 | [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | **Written** | a cursor with one masked image and its hotspot |
 | [`actor_cursor_stateful_t`](../src/ACTOR/actor_cursor_stateful.h) | **Written** | a cursor that shows whether it is released, clicked or busy |
+| `actor_draggable_t` | **Next** | an actor that the cursor can pick up and put down |
 | [`actor_event_handler_t`](../src/ACTOR/actor.h) | **Written** | interface: what an actor does when something happens to it, such as a click |
 | [`actor_event_key_t`](../src/ACTOR/actor_event_key.h) | **Written** | a key, such as Space, does the work of a mouse button |
 | [`actor_event_mouse_send`](../src/ACTOR/actor_event_mouse.h) | **Written** | the mouse buttons send presses and releases to the actors |
@@ -31,7 +32,7 @@
 | `backdrop_manager_t` | Planned | what is behind every actor |
 | `card_pack_t` | Planned | a pack of playing cards |
 | `card_stack_t` | Planned | a stack of cards on the playing surface |
-| `card_t` | Planned | a playing card |
+| `card_t` | **Next** | a playing card, with a face and a back: a draggable actor |
 | clock | Planned | gives out regular pulses, and checks the pace, so faster machines don't run too fast |
 | `clock_watcher` | Planned | interface: does something with the clock's pulses |
 | &nbsp;&nbsp;- alarm | Planned | goes off at a set time |
@@ -43,14 +44,14 @@
 | &nbsp;&nbsp;- bounding box | Planned | compares the boxes round them |
 | `dice_t` | Planned | a many sided die, which tells its observers what it rolled |
 | `dirty_rectangle_manager` | Planned | redraws only what changed |
-| `drag_and_drop_manager_t` | Planned | drags an actor with the mouse, and drops it |
+| `drag_and_drop_manager_t` | **Next** | drags an actor with the mouse, and drops it |
 | `drop_site_t` | Planned | accepts or refuses a dropped actor |
 | `event_publisher_t` | Planned | tells its watchers when something happens |
 | `event_watcher_t` | Planned | interface: hears about events, such as mouse up and down, or the app's own |
 | `image_handler_t` | Planned | interface: chooses the image an actor shows |
 | &nbsp;&nbsp;- `image_handler_flip` | Planned | two images, flipped on demand |
 | &nbsp;&nbsp;- `image_handler_single` | Planned | always the same image |
-| `image_manager_t` | Planned | holds and caches images |
+| `image_manager_t` | **Next** | owns the images, and lends them to the actors |
 | label | Planned | an actor that shows text |
 | `newtonian_collider` | Planned | holds a collision detector, and makes actors that touch bounce off each other |
 | `stage_t` | Planned | the core of a game or app |
