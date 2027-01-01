@@ -8,6 +8,7 @@
 #include "../GFX/gfx.h"
 #include "../ACTOR/actor.h"
 #include "../ACTOR/actor_cursor_simple.h"
+#include "../ACTOR/actor_cursor_stateful.h"
 #include "../ACTOR/actor_event_key.h"
 #include "../ACTOR/actor_event_mouse.h"
 #include "../ACTOR/actor_mover_keyboard.h"
@@ -19,7 +20,9 @@
 
 #define CELL_WIDTH  16
 #define CELL_HEIGHT 8
-#define HAND        0                   // the hand is the first cursor in the set
+#define HAND        0                   // the cursor's looks, by their numbers in the set: no button down
+#define FIST        6                   // one down
+#define HOURGLASS   7                   // busy
 #define PRESSED     1                   // the picture stamped where a button goes down
 #define RELEASED    2                   // and where it comes up
 #define KEYS_DX     4                   // pixels a frame while an arrow is held
@@ -51,7 +54,7 @@ static bool stamp(const actor_event_handler_t* handler, actor_t* actor, const ac
     actor_t* picture = &stamper->stamps[event->type]->base;
     actor_move_to(picture, (int16_t)event->pos.x, (int16_t)event->pos.y);
     picture->visible = true;            // the loop paints it once, and hides it again
-    return true;
+    return false;                       // the cursor, below the stage, wants to hear it too
 }
 
 // paint the stamps that are wanted, under the cursor: call it while the cursor is off the screen
@@ -75,7 +78,8 @@ void demo_mouse() {
     uint8_t scan = 0;                               // the last key typed
     actor_cursor_set_t* cursors;
     actor_t* stage;
-    actor_cursor_simple_t* cursor;
+    actor_cursor_stateful_t* hand;
+    actor_cursor_simple_t* cursor;                  // the hand as the simple cursor it is underneath
     gfx_mode_t old_mode;
     bios_ticks_since_midnight_t t0, t1;
     uint16_t buttons, cutoff;
@@ -88,8 +92,9 @@ void demo_mouse() {
     if (!cursors) return;
     stage = actor_new(NULL);
     if (!stage) { actor_cursor_set_free(cursors); return; }
-    cursor = actor_cursor_simple_new((actor_composite_t*)stage, cursors, HAND);
-    if (!cursor) { actor_free(stage); actor_cursor_set_free(cursors); return; }
+    hand = actor_cursor_stateful_new((actor_composite_t*)stage, cursors, HAND, FIST, HOURGLASS);
+    if (!hand) { actor_free(stage); actor_cursor_set_free(cursors); return; }
+    cursor = &hand->base;
     stamper.base.handle = stamp;
     stamper.stamps[0] = actor_cursor_simple_new(NULL, cursors, PRESSED);
     stamper.stamps[1] = actor_cursor_simple_new(NULL, cursors, RELEASED);
@@ -105,7 +110,7 @@ void demo_mouse() {
 
     printf(has_mouse ? "the hand follows the mouse: K for the arrow keys, M for the mouse again, ESC to leave\n"
                      : "no mouse driver, so the arrow keys move the hand: ESC to leave\n");
-    printf("click, or press Space, to leave a mark, and another where you let go\npress a key to start\n");
+    printf("click, or press Space, to leave a mark, and another where you let go; B for busy, and again for not\npress a key to start\n");
     bios_wait_for_keystroke_and_read(&key);
     old_mode = gfx_enter();
     if (has_mouse) mouse_reset_get_installed_flag(&buttons);    // again, so the driver knows the mode: x 0..639, y 0..199
@@ -123,6 +128,7 @@ void demo_mouse() {
             bios_wait_for_keystroke_and_read(&key);     // it won't wait, as there is one
             scan = key.parts.scan;
         }
+        if (scan == SCAN_B) actor_cursor_stateful_set_busy(hand, !hand->busy);
         if (scan == SCAN_K) actor_set_mover(&cursor->base, &keyboard.base);
         if (has_mouse && scan == SCAN_M) {
             // or the hand would jump

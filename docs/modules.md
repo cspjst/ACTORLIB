@@ -17,6 +17,7 @@
 | &nbsp;&nbsp;- wrap | Planned | off one side and on at the other |
 | [`actor_cursor_set_t`](../src/ACTOR/actor_cursor_set.h) | **Written** | the art for cursors: images, masks and hotspots, loaded together |
 | [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | **Written** | a cursor with one masked image and its hotspot |
+| [`actor_cursor_stateful_t`](../src/ACTOR/actor_cursor_stateful.h) | **Written** | a cursor that shows whether it is released, clicked or busy |
 | [`actor_event_handler_t`](../src/ACTOR/actor.h) | **Written** | interface: what an actor does when something happens to it, such as a click |
 | [`actor_event_key_t`](../src/ACTOR/actor_event_key.h) | **Written** | a key, such as Space, does the work of a mouse button |
 | [`actor_event_mouse_send`](../src/ACTOR/actor_event_mouse.h) | **Written** | the mouse buttons send presses and releases to the actors |

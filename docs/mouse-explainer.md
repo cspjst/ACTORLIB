@@ -127,6 +127,34 @@ actor_event_mouse_send(stage, &cursor->base);
 
 Who gets it, and what they do about it, is in [Events explained](event-explainer.md).
 
-## Cursors that change (to come)
+## A cursor that changes
 
-An arrow that becomes a hand, or an hourglass that turns. Each picture will have its own mask and its own hotspot. Changing from one to another won't make the cursor jump, because its position is the hotspot, whichever picture is showing.
+[`actor_cursor_stateful_t`](../src/ACTOR/actor_cursor_stateful.h) shows what is going on. It has three looks, and you choose a picture from the set for each:
+
+| State | When | In `CURSORS.PBM` |
+|---|---|---|
+| released | no button is down | 0, the pointing hand |
+| clicked | a button is down | 6, a fist |
+| busy | your program says so | 7, an hourglass |
+
+```c
+hand = actor_cursor_stateful_new((actor_composite_t*)stage, cursors, 0, 6, 7);
+```
+
+The fist looks after itself. The cursor hears the same presses and releases as your other actors, from the mouse or from Space, and passes every one of them on. If you put an event handler on the stage itself, have it return `false` for presses and releases, or the cursor won't hear them.
+
+Only you know when your program is busy, so say so, and draw a frame before you start. The hourglass shows at the next paint, and nothing is painted while you are working:
+
+```c
+actor_cursor_stateful_set_busy(hand, true);
+// draw one frame here, then do the long job
+actor_cursor_stateful_set_busy(hand, false);
+```
+
+Underneath, it is a simple cursor. A change of state only swaps the picture, the mask and the hotspot, so painting it costs no more. Wherever something wants a simple cursor, give it `&hand->base`.
+
+Changing the look doesn't move where the cursor points, because its position is the hotspot, whichever picture is showing.
+
+## Cursors that move by themselves (to come)
+
+An hourglass that turns, say.
