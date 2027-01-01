@@ -163,7 +163,7 @@ actor_event_key_send(&space, table, &cursor->base);
 
 Your cards get the same press and release as from the left button, and can't tell the difference. Holding Space down is one press, not a stream of them. It needs the [keyboard handler](keyboard-explainer.md#listening-in) to be installed.
 
-The cursor itself has no event handler, so it never gets in the way, even though it is on top of everything.
+The cursor never gets in the way, even though it is on top of everything. A simple cursor has no event handler, and the one that changes its look [passes everything on](#a-real-one-the-cursor-that-clenches).
 
 ### Pause the game
 
@@ -220,6 +220,38 @@ The King is first because he is on top.
 
 Make it the cursor's child, as in [Carrying something](mouse-explainer.md#carrying-something), and return `true`. The cursor is in the top layer, so from then on the card in the hand is the first to be asked, and it is the first to hear when the button is let go.
 
+## A real one: the cursor that clenches
+
+Cards that say "that's me!" are a toy. Here is a handler doing a proper job.
+
+ACTORLIB's [`actor_cursor_stateful_t`](../src/ACTOR/actor_cursor_stateful.h) is a pointing hand that becomes a fist while a button is down. Nobody tells it to. It hears the same notes as the cards do:
+
+```c
+// hear each press and release, and let it go on to the others
+static bool cursor_handle(const actor_event_handler_t* handler, actor_t* actor, const actor_event_t* event) {
+    actor_cursor_stateful_t* cursor = (actor_cursor_stateful_t*)actor;
+    (void)handler;
+    if (event->type == ACTOR_EVENT_PRESS) cursor->down |= 1 << event->button;
+    else if (event->type == ACTOR_EVENT_RELEASE) cursor->down &= ~(1 << event->button);
+    else return false;
+    refresh(cursor);
+    return false;
+}
+```
+
+There is more going on here than in a card:
+
+- **It always says `false`.** The cursor is on top, so it is asked before any card. If it said `true`, no card would ever be clicked again. It only listens in.
+- **It doesn't ask "is it on me?"** A press is always under the cursor, so there is nothing to work out.
+- **It remembers.** Each button has one bit in `down`. Hold two buttons and let one go, and it is still a fist, because one bit is still set. So what it remembers belongs in the actor, not in the handler: the handler is shared and can't change.
+- **It doesn't draw.** It picks the look, in `refresh`, and the next paint shows it.
+
+It works with Space as well, and nobody had to write a line for that. The note says "the left button went down", not "the mouse did something".
+
+**One trap.** The table is asked before the cursor is, because the cursor is the table's child. If the table has a handler that says `true` to presses, as in [Pause the game](#pause-the-game), the cursor never hears them and the hand doesn't clench. If you want it to, say `false`.
+
+How can it change its look without a paint function of its own? That is the other half of the story: see [Inheritance in plain C](inheritance-explainer.md#a-real-one-the-cursor-that-clenches).
+
 ## Two rules
 
 1. **Said `true`? You may change the tree.** Move the card to another pile, put it in another layer, or free it. Nobody is looking at the tree any more.
@@ -235,7 +267,7 @@ Next to nothing on an XT, because nothing happens until something happens. A fra
 
 `src/DEMO/demo_events.c` is the whole program. It only prints text, so it needs no graphics, no art and no mouse. Call `demo_events()` from `main.c`.
 
-`src/DEMO/demo_mouse.c` does it with a real mouse, or the arrow keys and Space. Each press leaves a mark on the screen, and so does each release.
+`src/DEMO/demo_mouse.c` does it with a real mouse, or the arrow keys and Space. Each press leaves a mark on the screen, and so does each release, and the hand clenches in between.
 
 ## To come
 

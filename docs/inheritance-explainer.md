@@ -212,6 +212,60 @@ Rex goes home
 
 To run it, call `demo_pets();` from `src/main.c`, as in [Getting started](getting-started.md#your-first-actor).
 
+## A real one: the cursor that clenches
+
+Pets that woof are a toy. Here is the same trick doing a proper job.
+
+ACTORLIB's mouse cursor is a pointing hand. It becomes a fist while you hold a button down, and an hourglass while the program is busy. It is the third doll in a set:
+
+| Doll | What it adds |
+|---|---|
+| `actor_t` | a place on the screen, children, a mover |
+| [`actor_cursor_simple_t`](../src/ACTOR/actor_cursor_simple.h) | one picture, its mask and its hotspot, and how to paint them |
+| [`actor_cursor_stateful_t`](../src/ACTOR/actor_cursor_stateful.h) | three looks, and which one to wear |
+
+```c
+typedef struct {
+    actor_cursor_simple_t base;     // its cursor, mask and hotspot are those of the look showing now
+    actor_cursor_look_t looks[ACTOR_CURSOR_STATES];
+    uint16_t        state;          // ACTOR_CURSOR_*: read it, but don't write it
+    uint16_t        down;           // a bit for each button that is down: 1 << ACTOR_BUTTON_*
+    bool            busy;
+} actor_cursor_stateful_t;
+```
+
+Its table tells the whole story. Each line comes from a different generation:
+
+```c
+static const actor_ftable_t ACTOR_CURSOR_STATEFUL_FTABLE = {
+    { cursor_deinit },
+    actor_cursor_simple_paint,
+    actor_base_update
+};
+```
+
+- **deinit is its own,** as it owns more than its parent does: three looks, not one.
+- **paint is its parent's.** It has no paint function at all.
+- **update is its grandparent's.** It moves like any other actor.
+
+How can it look different, if it paints just as its parent does? It changes what its parent is holding:
+
+```c
+static void show(actor_cursor_stateful_t* cursor, uint16_t state) {
+    const actor_cursor_look_t* look = &cursor->looks[state];
+    cursor->base.cursor = look->cursor;
+    cursor->base.mask = look->mask;
+    cursor->base.hotspot = look->hotspot;
+    cursor->state = state;
+}
+```
+
+The simple cursor paints whatever picture it has, and never finds out that somebody keeps swapping it. So the clever cursor costs no more to paint than the simple one. There is no "which look am I wearing?" in every frame, only a swap when something changes.
+
+**One trap.** The picture showing now has two pointers to it: one in `looks`, and one in the parent. Free it through both and your program is in trouble. So its deinit frees the looks, sets the parent's pointers to `NULL`, and only then calls the parent's deinit. When a child lends its parent something, the child must take it back.
+
+How does it know that a button is down? That is the other half of the story: see [Events explained](event-explainer.md#a-real-one-the-cursor-that-clenches).
+
 ## If you know C++
 
 | C++ | Here |
@@ -243,4 +297,4 @@ C++ writes all this for you. Here you can see every piece, and what each one cos
 4. `_init`: call the parent's init with your table, then set your own members.
 5. `_new`: `malloc`, `_init`, then `actor_set_parent`.
 
-For a real one that draws, read [`actor_cursor_simple.c`](../src/ACTOR/actor_cursor_simple.c). It is these five steps and little else.
+For a real one that draws, read [`actor_cursor_simple.c`](../src/ACTOR/actor_cursor_simple.c). It is these five steps and little else. For one that builds on that, read [`actor_cursor_stateful.c`](../src/ACTOR/actor_cursor_stateful.c).
