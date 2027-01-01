@@ -29,6 +29,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **Mouse mover written (Claude, at Jeremy's request, 1 Jan):** `actor_mover_mouse.h` / `.c`. Polls the driver once a frame, applies an optional constrainer, and moves its actor. No grab offset.
 - **The cursor carries (Jeremy, 1 Jan): "the cursor should parent the picked item and be its mover".** Picking up is `actor_set_parent` to the cursor, and `actor_move_by` keeps the distance. The cursor goes on top by its z (next item). Claude's throwaway DOSBox-X test: 35 checks, 0 failed (corners, carrying, dropping, constraining, paint order, save-under at the edges).
 - **z and visible (Jeremy's idea, 1 Jan; Claude wrote it at Jeremy's request):** 0 is the top layer, FFFF the bottom, 8000h the default. A parent is painted among its children: over those with a higher z, under the rest. `visible` hides only the actor itself. A type's `paint` now draws only itself: `actor_paint` walks the children, and `actor_base_paint` draws nothing. `actor_set_parent` and `actor_set_z` keep the children in z order, so nothing is sorted while painting; use them, not `actor_component_set_parent`, for actors. z orders a family, not the whole stage.
+- **Cursor set (Jeremy: "because cursors need hotspots i was inclined for them to have their own loader", "yes a set"):** `actor_cursor_set.h` / `.c`, written by Claude. Loads the PBM and the POS together, and fails if they don't match. Cursors are made from `(parent, set, n)` and borrow the set. It replaces Jeremy's stub `actor_cursor_simple_load_pbm`. `cell_height` is an argument, so that the picture gives the count and the POS file is checked against it.
 - **Demo:** `src/DEMO/demo_mouse.c`, the hand over grey; `main.c` runs it at present.
 - **Randomness became its own library,** PRNGLIB.
 - **Before a first release:** `ACTOR.lib` is built from `ACTOR/*.c` only, so it leaves out `GFX/gfx_cga.c`. Jeremy knows.
@@ -46,7 +47,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **`actor_cursor_simple_t` extends `actor_t`** (was `actor_cursor_t`; renamed 1 Jan 2027, without its mouse `status` member, as an animated cursor will come beside it):
   - `pos` is the hotspot (`dpos` was renamed `hotspot`);
   - its paint override blits at `actor_cursor_simple_corner`, and it owns its two slices;
-  - `_load_pbm` is still Jeremy's stub.
+  - `_load_pbm` was Jeremy's stub, since replaced by `actor_cursor_set_t`.
 - **The cursor demo:** a stage with a sway mover (the demo's own `sway_t`), a ring with the orbit, and 5 cursors, hotspots from `CURSORS.POS`, with a line for each step of preparing the assets. **30 frames a second on Jeremy's XT**, just over one retrace a frame. The benchmark runs for many seconds on an XT, which first looked like a crash.
 - **Jeremy's calls today:**
   - no base-is-first compile-time checks ("overkill"): removed everywhere;
