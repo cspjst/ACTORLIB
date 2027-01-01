@@ -11,6 +11,7 @@
 
 #include "../include/DSA/dsa_dynamic_array.h"
 
+// actor_deinit, with the signature the ftable needs
 static void actor_deinit_op(actor_component_t* c) {
     actor_deinit((actor_t*)c);
 }

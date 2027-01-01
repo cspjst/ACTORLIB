@@ -2,19 +2,16 @@
  *  @author      Jeremy Simon Thornton
  *  @copyright   2026 Jeremy Simon Thornton
  *
- * an actor, actor_t, keeps the position and appearance of one interactive element on the stage: a card, a pile, a cursor
- * + position pos, a gfx_point_t in screen pixels: pos.x, pos.y, or pos.u packed, as the blits and blocks take it
- *   fractional motion belongs to whatever moves the actor, which writes whole pixels here
- * + z and bounds: z is not used yet (painting goes by child order), bounds are for hit testing
- * + an actor is a composite (actor_composite.h): it can hold actors, and owns them, so a pile holds its cards
- * + paint is virtual: actor_paint calls the type's paint; the default, actor_base_paint, paints the children in order,
- *   so a child paints over its parent, and the last child is on top
- * + update is virtual, once a frame: the default, actor_base_update, runs the actor's mover, if it has one, then
- *   updates the children; a mover is borrowed and can be shared, so it works from the tick, not from state it steps
- * + moving an actor moves its children with it: actor_move_by / _to
- * + a type extends actor_t, and its ftable extends actor_ftable_t, each with its base first
+ * actors: the things on the stage, such as a card, a pile of cards or a cursor
+ * an actor has a place on the screen, can hold other actors, and is painted and updated once a frame
+ * + actor_t is the actor, actor_ftable_t the functions a type can replace, actor_mover_t a way of moving
+ * + the actors form a tree (actor_composite.h): a parent owns its children, and moving, painting, updating or freeing
+ *   it does the same to them
+ * + painting goes parent first, then the children in order, so a child covers its parent and the last is on top
+ * + each frame: actor_update the root with a count of frames, then actor_paint it
  * + errors: _new returns NULL and sets errno
- * @warn an actor's children must be actors: actor_base_paint calls each one's paint
+ * @warn an actor's children must all be actors: they are painted, updated and moved as actors
+ * @note docs/inheritance.md explains how one type extends another
  * @note a type, e.g. a card:
  *  typedef struct { actor_t base; gfx_slice_t* face; } card_t;
  *  card_paint(a):   blit the face at a->pos.u, then actor_base_paint(a) for any children
@@ -30,8 +27,6 @@
 #include <stdint.h>
 
 #include "actor_composite.h"
-
-
 #include "../GFX/gfx.h"
 
 typedef struct actor_t actor_t;
@@ -47,9 +42,9 @@ typedef struct actor_t actor_t;
  *  static const actor_ftable_t CARD_FTABLE = { { card_deinit }, card_paint, actor_base_update };
  */
 typedef struct {
-    actor_component_ftable_t base;
-    void (*paint)(actor_t* actor);
-    void (*update)(actor_t* actor, uint16_t tick);
+    actor_component_ftable_t base;                      // { deinit }, called when the actor is freed
+    void (*paint)(actor_t* actor);                      // called by actor_paint
+    void (*update)(actor_t* actor, uint16_t tick);      // called by actor_update
 } actor_ftable_t;
 
 /**
@@ -74,43 +69,44 @@ struct actor_mover_t {
  * + to make a type of your own, put actor_t first in yours and name it base, then add what it needs, e.g. its art
  * + pos is a place on the screen, not an offset from the parent
  * + to move an actor use actor_move_by or _to: writing pos moves the actor but leaves its children behind
- * + z and bounds are there for you to set and read: nothing in ACTORLIB uses them yet, and moving an actor does
- *   not move its bounds
+ * + moving an actor does not move its bounds
  */
 struct actor_t {
     actor_composite_t base;     // an actor can hold actors: a pile holds its cards
     gfx_point_t pos;            // screen pixels
-    uint16_t    z;
-    gfx_rect_t  bounds;
+    uint16_t    z;              // not used yet: children are painted in order
+    gfx_rect_t  bounds;         // not used yet: meant for hit testing
     const actor_mover_t* mover; // borrowed, maybe shared; NULL for none
 };
 
-// an actor's ftable: base.base.ftable points at an actor_ftable_t
+// actor a's function table: the component keeps the pointer, and every actor's points at an actor_ftable_t
 #define ACTOR_FTABLE(a)    ((const actor_ftable_t*)(a)->base.base.ftable)
 
 /**
- * paint actor, through its type's paint: the virtual call
+ * paint actor as its type does, and everything below it
+ * @note call it once a frame on the root, after actor_update
  */
 static inline void actor_paint(actor_t* actor) {
     ACTOR_FTABLE(actor)->paint(actor);
 }
 
 /**
- * the default paint, and what an override calls as super: paints the children, in order, each through its own paint
- * @warn an actor's children must be actors
+ * the plain actor's paint: paint each child in order, as its own type does
+ * @note for a type's ftable, or for the type's own paint to call when it has drawn itself
  */
 void actor_base_paint(actor_t* actor);
 
 /**
- * update actor for frame tick, through its type's update: the virtual call
- * @note call it once a frame on the root, with a tick that counts the frames
+ * update actor as its type does, and everything below it, for frame number tick
+ * @note call it once a frame on the root, before actor_paint
  */
 static inline void actor_update(actor_t* actor, uint16_t tick) {
     ACTOR_FTABLE(actor)->update(actor, tick);
 }
 
 /**
- * the default update, and what an override calls as super: runs the actor's mover, if any, then updates the children
+ * the plain actor's update: run the actor's mover, if it has one, then update each child in order, as its own type does
+ * @note for a type's ftable, or for the type's own update to call
  */
 void actor_base_update(actor_t* actor, uint16_t tick);
 
@@ -131,26 +127,28 @@ void actor_move_by(actor_t* actor, int16_t dx, int16_t dy);
 void actor_move_to(actor_t* actor, int16_t x, int16_t y);
 
 /**
- * an actor at 0, 0, z 0, with empty bounds and no children, unregistered
- * NULL ftable gives the plain actor's: actor_deinit, actor_base_paint and actor_base_update; no mover
- * @note a type that extends actor_t passes its own actor_ftable_t
+ * set up an actor at 0, 0, with no parent, children or mover, z 0 and empty bounds
+ * @param ftable the type's function table, or NULL for a plain actor
+ * @note for a type's own _init to call first; for a plain actor use actor_new
  */
 void actor_init(actor_t* actor, const actor_ftable_t* ftable);
 
 /**
- * the plain actor owns nothing of its own, so this frees its children, as actor_composite_deinit
+ * free everything below actor, but not actor itself
+ * @note for a type's own deinit to call last; to free an actor use actor_free
  * @warn actor must have no parent: free it instead, or set its parent to NULL first
  */
 void actor_deinit(actor_t* actor);
 
 /**
- * a plain actor from the heap, given to parent unless parent is NULL
+ * a plain actor from the heap, e.g. the root, or a group
+ * @param parent owns and frees the actor; NULL for none, and then you free it
  * @return the actor, or NULL and errno set
  */
 actor_t* actor_new(actor_composite_t* parent);
 
 /**
- * free actor and everything below it, whatever its type
+ * free actor, whatever its type, and everything below it; it leaves its parent first, if it has one
  * @note accepts NULL
  */
 void actor_free(actor_t* actor);
