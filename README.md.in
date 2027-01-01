@@ -17,18 +17,18 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 >
 > How I work with Claude, and what it may do here: [claude/claude-agreement.md](claude/claude-agreement.md)
 
-## Design
-
-Solid boxes are written; dashed boxes and lines are proposed, undecided or for later.
-
-![How ACTORLIB's pieces relate: the actor tree (component, composite, actor), movers and the orbit, the cursor, the proposed stage, cards, image handlers and drag and drop, and the gfx.h layer over CGALIB](resources/actorlib-relationships.svg)
-
 ## Gallery
 
 | CGA mode 6: 640 x 200, 2 colours |
 |:---:|
 | ![The card circle being drawn, CGA 640 x 200](resources/gallery/card_circle.gif) |
 | Card circle: 52 faces and 6 backs round a grey dither |
+
+## Design
+
+Solid boxes are written; dashed boxes and lines are proposed, undecided or for later.
+
+![How ACTORLIB's pieces relate: the actor tree (component, composite, actor), movers and the orbit, the cursor, the proposed stage, cards, image handlers and drag and drop, and the gfx.h layer over CGALIB](resources/actorlib-relationships.svg)
 
 ## Dependencies
 
