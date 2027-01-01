@@ -7,7 +7,7 @@
 
 #define BIOS_VERSION_MAJOR  0
 #define BIOS_VERSION_MINOR  10
-#define BIOS_VERSION_PATCH  0
+#define BIOS_VERSION_PATCH  1
 
 /**
  * single comparable value: 0xMMmm (major high byte, minor low byte)
@@ -21,7 +21,7 @@
  */
 #define BIOS_VERSION_FULL   ((BIOS_VERSION_MAJOR * 65536L) | (BIOS_VERSION_MINOR << 8) | BIOS_VERSION_PATCH)
 
-#define BIOS_VERSION_STRING "0.10.0"
+#define BIOS_VERSION_STRING "0.10.1"
 
 /**
 * @brief   Version of BIOS.LIB as built.
