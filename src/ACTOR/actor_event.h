@@ -5,7 +5,7 @@
  * an event: something that happened, such as a click, for the actor it concerns
  * + it is named for what happened and not for the device, so Space can send the same press as the left button
  * + what an actor does about it is up to its handler, actor_event_handler_t: see actor.h
- * + send one with actor_send_event
+ * + send one with actor_send_event, or let actor_event_mouse.h and actor_event_key.h send them for you
  * @note docs/event-explainer.md explains events from the beginning
  */
 #ifndef ACTOR_EVENT_H

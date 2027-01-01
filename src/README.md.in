@@ -49,8 +49,8 @@ Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libra
 | Library | Vendored as | Version | Minimum |
 |---|---|---|---|
 | [CGALIB](https://github.com/cspjst/CGALIB) | `CGA` | 0.3.0 | 0.3.0 (`ACTOR_MIN_CGA_VERSION`) |
-| [MOUSELIB](https://github.com/cspjst/MOUSELIB) | `MOUSE` | 0.2.1 | 0.2.0 (`ACTOR_MIN_MOUSE_VERSION`) |
+| [MOUSELIB](https://github.com/cspjst/MOUSELIB) | `MOUSE` | 0.3.0 | 0.3.0 (`ACTOR_MIN_MOUSE_VERSION`) |
 | [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.3 | 0.0.0 (`ACTOR_MIN_ENV_VERSION`) |
-| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.11.0 | 0.11.0 (`ACTOR_MIN_BIOS_VERSION`) |
+| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.11.1 | 0.11.1 (`ACTOR_MIN_BIOS_VERSION`) |
 | [FXPLIB](https://github.com/cspjst/FXPLIB) | `FXP` | 0.1.0 | 0.1.0 (`ACTOR_MIN_FXP_VERSION`) |
 | [DSALIB](https://github.com/cspjst/DSALIB) | `DSA` | 0.4.1 | 0.4.0 (`ACTOR_MIN_DSA_VERSION`) |

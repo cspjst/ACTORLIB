@@ -49,7 +49,10 @@ void mouse_set_vertical_range(uint16_t min, uint16_t max);
 // 9   Set Mouse Graphics Cursor
 // A   Set Mouse Text Cursor
 // B   Read Mouse Motion Counters
-// C   Set Mouse User Defined Subroutine and Input Mask
+
+// C   Set Mouse User Defined Subroutine and Input Mask; see mouse_handler.h for one that is removed at exit
+void mouse_set_user_subroutine_and_input_mask(uint16_t mask, void (__far* subroutine)());
+
 // D   Mouse Light Pen Emulation On
 // E   Mouse Light Pen Emulation Off
 // F   Set Mouse Mickey Pixel Ratio
