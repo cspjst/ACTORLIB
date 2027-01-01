@@ -12,8 +12,8 @@
 
 /**
  * a simple cursor as an actor: one image that never changes
- * + its pos, the actor's, is the hotspot: the point that selects
- * + paints its image through its mask, placed so the hotspot lands on pos; it may hang off the edges of the screen
+ * + its bounds.point, the actor's, is the hotspot: the point that selects
+ * + paints its image through its mask, placed so the hotspot lands on bounds.point; it may hang off the screen's edges
  * + its z is ACTOR_Z_TOP, so it is over everything else its parent has
  * + carries its children: they move with it, and go under it unless their z is ACTOR_Z_TOP too
  * + its image, mask and hotspot are cursor n of a borrowed set: see actor_cursor_set.h. It owns only its two slices
@@ -54,7 +54,7 @@ actor_cursor_simple_t* actor_cursor_simple_new(actor_composite_t* parent, const 
 void actor_cursor_simple_free(actor_cursor_simple_t* cursor);
 
 /**
- * where the cursor paints: the top left of its cell, pos less the hotspot
+ * where the cursor paints: the top left of its cell, bounds.point less the hotspot
  * @note a save-under of the cell's width and height at this point covers all its paint touches, but not its children's
  * @note near the edges x or y may be negative: save with gfx_block_copy_bound and gfx_bound_hang, as the paint does
  */

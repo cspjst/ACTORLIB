@@ -43,7 +43,7 @@ static inline uint16_t actor_constrain(const actor_constrainer_t* constrainer, g
 
 /**
  * stop at the edges of a rectangle: a position outside it becomes the nearest one inside
- * + the limits are for an actor's pos, not for its picture: leave room for the picture, which must be wholly on
+ * + the limits are for an actor's bounds.point, not for its picture: leave room for that, as it must be wholly on
  *   the screen. All four are allowed positions
  */
 typedef struct {

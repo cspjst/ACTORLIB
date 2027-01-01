@@ -17,7 +17,7 @@
  * @note docs/inheritance-explainer.md explains how one type extends another
  * @note a type, e.g. a card:
  *  typedef struct { actor_t base; gfx_slice_t* face; } card_t;
- *  card_paint(a):   blit the face at a->pos.u, and no more: actor_paint sees to the children
+ *  card_paint(a):   blit the face at a->bounds.point.u, and no more: actor_paint sees to the children
  *  card_deinit(c):  release what a card owns, then actor_deinit((actor_t*)c)
  *  static const actor_ftable_t CARD_FTABLE = { { card_deinit }, card_paint, actor_base_update };
  *  card_init(c):    actor_init(&c->base, &CARD_FTABLE), then the card's own fields
@@ -45,8 +45,8 @@ typedef struct actor_t actor_t;
  * the function table for a type of actor: what makes a card paint as a card and a cursor as a cursor
  * it has the component's table first, so the ownership tree finds deinit without knowing about painting
  * + deinit, in base: release what the type owns, then call the parent type's deinit
- * + paint: draw the actor itself at its pos, and not its children, as some may go under it: actor_paint does those.
- *   A type that adds to its parent type's picture can call the parent type's paint as well
+ * + paint: draw the actor itself at its bounds.point, and not its children, as some may go under it: actor_paint does
+ *   those. A type that adds to its parent type's picture can call the parent type's paint as well
  * + update: once a frame, whatever the type does over time, then call the parent type's update
  * + make one static const table per type, in the order deinit, paint, update. Give your own function where the type
  *   differs, and the parent type's where it doesn't; every slot must be filled, e.g.
@@ -97,23 +97,17 @@ struct actor_event_handler_t {
  * the base of every type you can see. A plain one draws nothing itself, but is useful as a group: give it children,
  * then move, paint or free them all at once
  * + to make a type of your own, put actor_t first in yours and name it base, then add what it needs, e.g. its art
- * + pos is a place on the screen, not an offset from the parent
- * + to move an actor use actor_move_by or _to: writing pos moves the actor but leaves its children behind
- * + bounds is the actor's rectangle on the screen, and pos is its top left corner, so the two always move together. Set
- *   size to that of the picture; it is 0 by 0 until you do, and then nothing is ever on it
- * @note a cursor's pos is its hotspot, not the corner of its picture, so its bounds do not fit round the picture
+ * + bounds is its rectangle on the screen, and bounds.point its position: a place on the screen, not an offset from the
+ *   parent
+ * + to move an actor use actor_move_by or _to: writing bounds.point moves the actor but leaves its children behind
+ * + set bounds.dim to the size of the picture: it is 0 by 0 until you do, and then nothing is ever on the actor
+ * @note a cursor's bounds.point is its hotspot, not the corner of its picture, so its bounds do not fit the picture
  * + z puts an actor in order with its parent and its siblings only, not with the whole stage. Change it with
  *   actor_set_z: writing z once the actor has a parent leaves it in the wrong place
  */
 struct actor_t {
     actor_composite_t base;     // an actor can hold actors: a pile holds its cards
-    union {
-        gfx_rect_t bounds;      // the whole rectangle, screen pixels
-        struct {                // or its parts
-            gfx_dim_t   size;   // yours to write
-            gfx_point_t pos;    // the top left corner
-        };
-    };
+    gfx_rect_t  bounds;         // point: where it is, by its top left corner; dim: its size, yours to write
     uint16_t    z;              // the layer: ACTOR_Z_TOP, 0, to ACTOR_Z_BOTTOM; read it, set it with actor_set_z
     bool        visible;        // false: not painted, but its children still are; yours to write
     const actor_mover_t* mover; // borrowed, maybe shared; NULL for none

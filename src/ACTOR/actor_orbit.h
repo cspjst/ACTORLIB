@@ -3,7 +3,7 @@
  *  @copyright   2026 Jeremy Simon Thornton
  *
  * an orbit, a move handler (actor_mover_t) for a parent: its children turn round it, evenly spaced
- * + the centre is the parent's pos: move the parent and the ring goes with it
+ * + the centre is the parent's bounds.point: move the parent and the ring goes with it
  * + child i of n sits at angle step x tick + i x 256 / n, BAM8, radius pixels out, each moved with actor_move_to,
  *   so anything below a child goes with it
  * + the maths is FXPLIB's: fxp_cos, fxp_sin and fxp_mul, live, no table; positions are whole pixels

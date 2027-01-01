@@ -21,8 +21,8 @@ static void orbit_move(const actor_mover_t* mover, actor_t* actor, uint16_t tick
         fxp_bam8_t a = (fxp_bam8_t)(turn + (i * 256u) / n);
         actor_move_to(
             (actor_t*)actor->base.children.at[i],
-            (int16_t)actor->pos.x + fxp_part_whole(fxp_mul(r, fxp_cos(a))),
-            (int16_t)actor->pos.y + fxp_part_whole(fxp_mul(r, fxp_sin(a)))
+            (int16_t)actor->bounds.point.x + fxp_part_whole(fxp_mul(r, fxp_cos(a))),
+            (int16_t)actor->bounds.point.y + fxp_part_whole(fxp_mul(r, fxp_sin(a)))
         );
     }
 }

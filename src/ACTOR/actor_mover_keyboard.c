@@ -10,13 +10,13 @@
 
 static void keyboard_move(const actor_mover_t* mover, actor_t* actor, uint16_t tick) {
     const actor_mover_keyboard_t* keyboard = (const actor_mover_keyboard_t*)mover;
-    gfx_point_t pos = actor->pos;
+    gfx_point_t pos = actor->bounds.point;
     (void)tick;                             // the keys are down or they aren't, whatever the frame
     if (bios_is_key_down(keyboard->left)) pos.x -= keyboard->dx;
     if (bios_is_key_down(keyboard->right)) pos.x += keyboard->dx;
     if (bios_is_key_down(keyboard->up)) pos.y -= keyboard->dy;
     if (bios_is_key_down(keyboard->down)) pos.y += keyboard->dy;
-    if (pos.u == actor->pos.u) return;      // most frames
+    if (pos.u == actor->bounds.point.u) return;     // most frames
     actor_constrain(keyboard->constrainer, &pos);
     actor_move_to(actor, (int16_t)pos.x, (int16_t)pos.y);
 }

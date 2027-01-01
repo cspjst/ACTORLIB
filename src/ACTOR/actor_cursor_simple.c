@@ -15,7 +15,7 @@ static void cursor_paint(actor_t* actor) {
     gfx_blit_draw_bound(
         cursor->cursor->blocks,
         cursor->mask->blocks,
-        actor_cursor_simple_corner(cursor).u,       // the hotspot lands on pos
+        actor_cursor_simple_corner(cursor).u,       // the hotspot lands on bounds.point
         cursor->cursor->width,
         cursor->cursor->height,
         gfx_bound_hang                              // near an edge, draw only what shows
@@ -30,8 +30,8 @@ static const actor_ftable_t ACTOR_CURSOR_SIMPLE_FTABLE = { { cursor_deinit }, cu
 
 gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
     gfx_point_t corner;
-    corner.x = cursor->base.pos.x - cursor->hotspot.x;
-    corner.y = cursor->base.pos.y - cursor->hotspot.y;
+    corner.x = cursor->base.bounds.point.x - cursor->hotspot.x;
+    corner.y = cursor->base.bounds.point.y - cursor->hotspot.y;
     return corner;
 }
 
