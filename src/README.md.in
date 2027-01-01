@@ -24,6 +24,10 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 | ![The card circle being drawn, CGA 640 x 200](resources/gallery/card_circle.gif) |
 | Card circle: 52 faces and 6 backs round a grey dither |
 
+## Getting started
+
+[Run the demo, build it, and put your first actor on the screen](docs/getting-started.md).
+
 ## Design
 
 Solid boxes are written; dashed boxes and lines are proposed, undecided or for later.
