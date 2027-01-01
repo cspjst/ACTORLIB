@@ -22,8 +22,8 @@ static card_t* card_new(actor_composite_t* parent, const char* name, int16_t x, 
     card_t* card = malloc(sizeof(*card));
     if (!card) return NULL;
     actor_init(&card->base, NULL);
-    card->base.size.w = CARD_WIDTH;
-    card->base.size.h = CARD_HEIGHT;
+    card->base.bounds.dim.w = CARD_WIDTH;
+    card->base.bounds.dim.h = CARD_HEIGHT;
     card->name = name;
     actor_move_to(&card->base, x, y);
     actor_set_parent(&card->base, parent);
@@ -33,8 +33,8 @@ static card_t* card_new(actor_composite_t* parent, const char* name, int16_t x, 
 // ---- what a card does about events ----
 
 static bool is_on_card(const actor_t* card, gfx_point_t pos) {
-    return (uint16_t)(pos.x - card->pos.x) < card->size.w       // how far across the card?
-        && (uint16_t)(pos.y - card->pos.y) < card->size.h;      // and how far down?
+    return (uint16_t)(pos.x - card->bounds.point.x) < card->bounds.dim.w      // how far across the card?
+        && (uint16_t)(pos.y - card->bounds.point.y) < card->bounds.dim.h;     // and how far down?
 }
 
 static bool card_handle(const actor_event_handler_t* handler, actor_t* actor, const actor_event_t* event) {

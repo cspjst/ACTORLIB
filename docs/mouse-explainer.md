@@ -75,8 +75,8 @@ ACTORLIB's trick is that **the cursor's position is its hotspot**. Put the curso
 ```c
 gfx_point_t actor_cursor_simple_corner(const actor_cursor_simple_t* cursor) {
     gfx_point_t corner;
-    corner.x = cursor->base.pos.x - cursor->hotspot.x;
-    corner.y = cursor->base.pos.y - cursor->hotspot.y;
+    corner.x = cursor->base.bounds.point.x - cursor->hotspot.x;
+    corner.y = cursor->base.bounds.point.y - cursor->hotspot.y;
     return corner;
 }
 ```

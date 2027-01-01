@@ -16,7 +16,7 @@ typedef struct {
 
 static void pet_paint(actor_t* actor) {
     pet_t* pet = (pet_t*)actor;
-    printf("%s is at %u, %u\n", pet->name, actor->pos.x, actor->pos.y);
+    printf("%s is at %u, %u\n", pet->name, actor->bounds.point.x, actor->bounds.point.y);
     printf("  pet woof!\n");
 }
 

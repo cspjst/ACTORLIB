@@ -85,7 +85,8 @@ void demo_mouse() {
         }
         if (scan == SCAN_K) actor_set_mover(&cursor->base, &keyboard.base);
         if (has_mouse && scan == SCAN_M) {
-            mouse_set_cursor_position(cursor->base.pos.x, cursor->base.pos.y);      // or the hand would jump
+            // or the hand would jump
+            mouse_set_cursor_position(cursor->base.bounds.point.x, cursor->base.bounds.point.y);
             actor_set_mover(&cursor->base, &mouse.base);
         }
         actor_update(stage, ++tick);

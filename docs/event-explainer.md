@@ -68,16 +68,16 @@ The card works out for itself whether the click was on it:
 
 ```c
 static bool is_on_card(const actor_t* card, gfx_point_t pos) {
-    return (uint16_t)(pos.x - card->pos.x) < card->size.w       // how far across the card?
-        && (uint16_t)(pos.y - card->pos.y) < card->size.h;      // and how far down?
+    return (uint16_t)(pos.x - card->bounds.point.x) < card->bounds.dim.w      // how far across the card?
+        && (uint16_t)(pos.y - card->bounds.point.y) < card->bounds.dim.h;     // and how far down?
 }
 ```
 
-An actor knows its `pos`, the top left corner, and its `size`. Together they are its `bounds`, a rectangle that goes wherever the actor goes. The size starts at nothing, so tell each card how big it is when you make it:
+An actor has a rectangle, its `bounds`. `bounds.point` is the top left corner, which is the actor's position, so the rectangle goes wherever the actor goes. `bounds.dim` is the size. That starts at nothing, so tell each card how big it is when you make it:
 
 ```c
-    card->base.size.w = CARD_WIDTH;
-    card->base.size.h = CARD_HEIGHT;
+    card->base.bounds.dim.w = CARD_WIDTH;
+    card->base.bounds.dim.h = CARD_HEIGHT;
 ```
 
 Where are the other two comparisons, for a click to the left of the card or above it? They aren't needed. The numbers are unsigned, so 5 pixels to the left isn't -5 but 65531, and that is far too big to be on the card. It works for a card hanging off the left of the screen too.
@@ -147,7 +147,7 @@ Where you read [what was typed](keyboard-explainer.md#typing-at-the-same-time), 
 ```c
 if (key.parts.scan == SCAN_SPACE) {
     actor_event_t event = { ACTOR_EVENT_PRESS, ACTOR_BUTTON_LEFT };
-    event.pos = cursor->base.pos;
+    event.pos = cursor->base.bounds.point;
     actor_send_event(table, &event);
 }
 ```

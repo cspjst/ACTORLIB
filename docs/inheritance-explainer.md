@@ -30,7 +30,7 @@ Think of Russian dolls, all lined up by their heads. A puppy has a pet inside it
 puppy_t   +--------------------------------+-------+
           | pet_t                          | woofs |
           | +---------------------+------+ |       |
-          | | actor_t: pos, z ... | name | |       |
+          | | actor_t: bounds ... | name | |       |
           | +---------------------+------+ |       |
           +--------------------------------+-------+
           ^
@@ -65,7 +65,7 @@ In C, the table is a struct of function pointers, called the **ftable**, short f
 ```c
 static void pet_paint(actor_t* actor) {
     pet_t* pet = (pet_t*)actor;
-    printf("%s is at %u, %u\n", pet->name, actor->pos.x, actor->pos.y);
+    printf("%s is at %u, %u\n", pet->name, actor->bounds.point.x, actor->bounds.point.y);
     printf("  pet woof!\n");
 }
 

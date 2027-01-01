@@ -72,7 +72,7 @@ static void sway_move(const actor_mover_t* mover, actor_t* actor, uint16_t tick)
     const sway_t* sway = (const sway_t*)mover;
     fxp_bam8_t a = (fxp_bam8_t)(sway->step * tick);
     actor_move_to(actor, sway->centre + fxp_part_whole(fxp_mul(FXP_FIX_INT(sway->amplitude), fxp_sin(a))),
-                  (int16_t)actor->pos.y);
+                  (int16_t)actor->bounds.point.y);
 }
 
 // the cost of moving alone: DEMO_BENCH_TURNS full turns of the stage's orbit, 5 cursors placed each update, timed on
