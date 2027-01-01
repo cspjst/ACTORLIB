@@ -17,6 +17,7 @@ typedef struct {
 static void pet_paint(actor_t* actor) {
     pet_t* pet = (pet_t*)actor;
     printf("%s is at %u, %u\n", pet->name, actor->pos.x, actor->pos.y);
+    printf("  pet woof!\n");
     actor_base_paint(actor);
 }
 
@@ -51,7 +52,7 @@ typedef struct {
 static void puppy_paint(actor_t* actor) {
     puppy_t* puppy = (puppy_t*)actor;
     pet_paint(actor);
-    for (uint16_t i = 0; i < puppy->woofs; ++i) printf("  woof!\n");
+    for (uint16_t i = 0; i < puppy->woofs; ++i) printf("  puppy woof!\n");
 }
 
 static const actor_ops_t PUPPY_OPS = { { pet_deinit }, puppy_paint, actor_base_update };

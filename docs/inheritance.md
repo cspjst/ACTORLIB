@@ -1,4 +1,4 @@
-# Inheritance in plain C
+# ELI5 - Inheritance in plain C
 
 C has no classes, but ACTORLIB has inheritance. A cursor *is an* actor. A card will be one too. Here is the whole trick, explained with pets.
 
@@ -53,6 +53,7 @@ In C, a phone number is a function pointer, and the card is a struct of them, ca
 static void pet_paint(actor_t* actor) {
     pet_t* pet = (pet_t*)actor;
     printf("%s is at %u, %u\n", pet->name, actor->pos.x, actor->pos.y);
+    printf("  pet woof!\n");
     actor_base_paint(actor);
 }
 
@@ -102,7 +103,7 @@ static pet_t* pet_new(actor_composite_t* parent, const char* name) {
 
 ## Again, one doll bigger
 
-A puppy is a pet that woofs. It changes one thing, painting, and inherits the rest:
+A puppy is a pet with more woof. It changes one thing, painting, and inherits the rest:
 
 ```c
 typedef struct {
@@ -113,7 +114,7 @@ typedef struct {
 static void puppy_paint(actor_t* actor) {
     puppy_t* puppy = (puppy_t*)actor;
     pet_paint(actor);
-    for (uint16_t i = 0; i < puppy->woofs; ++i) printf("  woof!\n");
+    for (uint16_t i = 0; i < puppy->woofs; ++i) printf("  puppy woof!\n");
 }
 
 static const actor_ops_t PUPPY_OPS = { { pet_deinit }, puppy_paint, actor_base_update };
@@ -151,14 +152,16 @@ It prints:
 
 ```
 Rex is at 10, 20
+  pet woof!
 Pip is at 30, 40
-  woof!
-  woof!
+  pet woof!
+  puppy woof!
+  puppy woof!
 Pip goes home
 Rex goes home
 ```
 
-`demo_pets` paints only the garden, and frees only the garden. The garden rang each child's number, Rex answered as a pet and Pip as a puppy, and both were cleaned up. The library did that without knowing that pets exist.
+`demo_pets` paints only the garden, and frees only the garden. The garden rang each child's number, Rex answered as a pet and Pip as a puppy, and both were cleaned up. Pip gives a pet woof first, because `puppy_paint` calls `pet_paint`, then adds its own two. The library did that without knowing that pets exist.
 
 To run it, call `demo_pets();` from `src/main.c`, as in [Getting started](getting-started.md#your-first-actor).
 
